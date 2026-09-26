@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>圧力ラボ｜中2理科・力と面積</title>
+<meta name="description" content="同じ重さでも、ふれ合う面積が変わるとスポンジのしずみ方が変わる。予想→実験→計算で「圧力」をつかむ中2理科「気象の観測」第1章 圧力と大気圧のシミュレーション教材。">
+<meta property="og:title" content="圧力ラボ｜同じ重さなのに、しずみ方がちがう">
+<meta property="og:description" content="段ボールの面積を変えて3本同時に実験。しずみ方をくらべて、圧力を計算して、スキー板や画びょうのひみつまでたどりつく。中2理科 p.172-177。">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pink:#ffb8c8; --pink-l:#ffe3ea; --mint:#a8e6cf; --mint-l:#dcf6ec;
+  --yellow:#ffe08a; --yellow-l:#fff4d6; --purple:#c8b6ff; --purple-l:#ece6ff;
+  --blue:#9ad0ec; --blue-l:#e0f1fb;
+  --ink:#4a4458; --ink-soft:#7d7791; --paper:#fffdf8; --line:#e8e2d8;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+body{
+  margin:0; color:var(--ink);
+  font-family:'Zen Maru Gothic','Hiragino Maru Gothic ProN','BIZ UDPGothic','Yu Gothic UI','Meiryo',sans-serif;
+  background:
+    radial-gradient(circle at 12% 18%, var(--blue-l) 0, transparent 38%),
+    radial-gradient(circle at 88% 12%, var(--purple-l) 0, transparent 40%),
+    radial-gradient(circle at 50% 95%, var(--mint-l) 0, transparent 45%),
+    #fef9f3;
+  min-height:100vh; padding:14px; font-weight:500;
+}
+.wrap{max-width:1000px; margin:0 auto;}
+header{
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  background:var(--paper); border:3px solid #fff; border-radius:22px;
+  box-shadow:0 6px 0 #efe7da, 0 10px 24px rgba(120,100,80,.12);
+  padding:11px 16px; margin-bottom:14px;
+}
+header h1{font-size:1.18rem; margin:0; font-weight:900; letter-spacing:.02em;}
+header .sp{flex:1}
+.badge{font-size:.8rem; font-weight:900; background:var(--yellow-l); color:#a06f00;
+  border-radius:999px; padding:4px 12px;}
+.tag{font-size:.74rem; font-weight:700; background:var(--blue-l); color:#3d7a9c;
+  border-radius:999px; padding:3px 10px;}
+/* 単元のといかけ（教科書 p.172「？」） */
+.ask{display:flex; gap:12px; align-items:center; background:var(--yellow-l);
+  border:3px dashed #eecf7a; border-radius:20px; padding:14px 18px; margin-top:14px;}
+.ask .q{font-size:1.7rem; font-weight:900; color:#c99a2e; line-height:1}
+.ask .txt{font-size:.95rem; font-weight:900; line-height:1.6}
+.ask .txt small{display:block; font-size:.78rem; font-weight:500; color:var(--ink-soft); margin-top:3px;}
+.btn{border:none; border-radius:14px; padding:9px 14px; font-size:.88rem; color:var(--ink);
+  font-family:inherit; font-weight:700; background:var(--mint-l); cursor:pointer;
+  box-shadow:0 4px 0 rgba(0,0,0,.08); transition:.12s;}
+.btn:hover{filter:brightness(1.04)}
+.btn:active{transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.08);}
+.btn:disabled{opacity:.45; cursor:not-allowed; transform:none;}
+.btn.ghost{background:#fff; border:2px solid var(--line);}
+.btn.help{background:var(--purple-l); color:#6b4fb0;}
+.btn.main{background:var(--pink); color:#fff; font-size:1rem; padding:12px 20px;}
+.btn.go{background:var(--mint); font-size:1rem; padding:12px 20px;}
+.card{background:var(--paper); border:3px solid #fff; border-radius:22px;
+  box-shadow:0 6px 0 #efe7da, 0 10px 24px rgba(120,100,80,.10);
+  padding:16px 18px; margin-bottom:14px;}
+.card h2{margin:0 0 10px; font-size:1.02rem; font-weight:900;}
+.lead{font-size:.85rem; color:var(--ink-soft); margin:-4px 0 12px; line-height:1.7;}
+.screen{display:none}
+.screen.on{display:block; animation:fadein .25s}
+@keyframes fadein{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+.menu{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px;}
+.menu button{text-align:left; border:3px solid var(--line); border-radius:18px; background:#fff;
+  padding:14px 16px; font-family:inherit; cursor:pointer; color:var(--ink);
+  box-shadow:0 5px 0 #efe7da; transition:.12s;}
+.menu button:hover{border-color:var(--pink); box-shadow:0 5px 0 var(--pink-l);}
+.menu button:active{transform:translateY(3px); box-shadow:0 2px 0 #efe7da;}
+.menu .t{font-weight:900; font-size:1rem; display:block; margin-bottom:3px;}
+.menu .d{font-size:.79rem; color:var(--ink-soft); line-height:1.55;}
+.menu .done{font-size:.72rem; color:#2f8f6b; font-weight:900;}
+.feedback{border-radius:16px; padding:12px 15px; font-size:.9rem; line-height:1.75;
+  border:2px dashed var(--line); background:#fff; margin-top:12px;}
+.feedback.ok{background:var(--mint-l); border-color:#8ed3b6; border-style:solid;}
+.feedback.ng{background:var(--pink-l); border-color:#f2a9bb; border-style:solid;}
+.feedback.hint{background:var(--yellow-l); border-color:#eecf7a;}
+.feedback b{font-weight:900}
+.modal{position:fixed; inset:0; background:rgba(74,68,88,.45); display:none;
+  align-items:center; justify-content:center; padding:18px; z-index:50;}
+.modal.show{display:flex}
+.modal .box{background:var(--paper); border-radius:24px; max-width:540px; width:100%;
+  padding:22px 24px; box-shadow:0 12px 40px rgba(0,0,0,.25); max-height:88vh; overflow:auto;}
+.modal h3{margin:0 0 10px; font-weight:900}
+.modal p,.modal li{font-size:.88rem; line-height:1.75}
+.toast{position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(20px);
+  opacity:0; background:var(--ink); color:#fff; padding:11px 20px; border-radius:999px;
+  font-weight:700; font-size:.9rem; transition:.25s; pointer-events:none; z-index:60;}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+
+/* ───── 実験台（スポンジ3つ） ───── */
+.bench{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:10px 0 6px;}
+.stand{background:#fff; border:3px solid var(--line); border-radius:18px; padding:10px 8px 12px; text-align:center;
+  cursor:pointer; transition:.15s;}
+.stand.pick{border-color:var(--pink); box-shadow:0 0 0 4px var(--pink-l);}
+.stand.dim{opacity:.5}
+.stand .cap{font-size:.82rem; font-weight:900; margin-bottom:2px;}
+.stand .sub{font-size:.72rem; color:var(--ink-soft); margin-bottom:8px;}
+.scene{position:relative; height:150px; display:flex; flex-direction:column; justify-content:flex-end; align-items:center;}
+/* ボトルと段ボールはスポンジより前面に置く。z-indexを外すと、
+   しずんだぶんだけスポンジの下にもぐって段ボールが消えて見える。 */
+.bottle{width:34px; height:56px; background:linear-gradient(180deg,#cfeaf7,#9ad0ec);
+  border:2px solid #7bb8d8; border-radius:6px 6px 8px 8px; position:relative; z-index:3;
+  transition:transform .9s cubic-bezier(.3,.9,.4,1);}
+.bottle::before{content:''; position:absolute; top:-9px; left:50%; transform:translateX(-50%);
+  width:13px; height:9px; background:#f6c6d4; border:2px solid #e39cb0; border-radius:3px 3px 0 0;}
+.board{background:#e8c89b; border:2px solid #c9a173; border-radius:3px; height:9px;
+  position:relative; z-index:3; transition:transform .9s cubic-bezier(.3,.9,.4,1);}
+.sponge{width:100%; height:58px; background:repeating-linear-gradient(45deg,#f3ede4,#f3ede4 5px,#eae2d5 5px,#eae2d5 10px);
+  border:2px solid var(--line); border-radius:7px; position:relative; overflow:hidden; z-index:1;}
+.dent{position:absolute; top:0; background:rgba(150,128,105,.38); border-radius:0 0 6px 6px;
+  transition:height .9s cubic-bezier(.3,.9,.4,1); height:0;}
+.depth{position:absolute; left:0; right:0; bottom:4px; font-size:.76rem; font-weight:900;
+  color:#6d5f50; opacity:0; transition:.4s; z-index:2;}
+.depth.show{opacity:1}
+table{width:100%; border-collapse:collapse; font-size:.82rem; margin-top:10px;}
+th,td{border:2px solid var(--line); padding:6px 5px; text-align:center;}
+th{background:var(--mint-l); font-weight:700}
+td.hl{background:var(--yellow-l); font-weight:900}
+.chart{display:flex; align-items:flex-end; gap:26px; height:130px; padding:8px 6px 0;
+  border-bottom:3px solid var(--line); margin-top:12px; max-width:520px;}
+.chart .bar{flex:1; max-width:110px; background:linear-gradient(180deg,var(--pink),#f79bb0); border-radius:8px 8px 0 0;
+  position:relative; transition:height .8s cubic-bezier(.3,.9,.4,1); min-height:3px;}
+.chart .bar span{position:absolute; top:-19px; left:0; right:0; font-size:.72rem; font-weight:900;}
+.chart .bar em{position:absolute; bottom:-24px; left:0; right:0; font-size:.72rem; font-style:normal; color:var(--ink-soft);}
+.calc{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px;}
+.calc input{font-family:inherit; font-weight:900; font-size:1.05rem; width:120px; padding:9px 11px;
+  border:3px solid var(--line); border-radius:13px; background:#fff; color:var(--ink); text-align:right;}
+.calc input:focus{outline:none; border-color:var(--pink);}
+.qbox{background:var(--blue-l); border-radius:16px; padding:13px 16px; font-size:.95rem; line-height:1.8;}
+.qbox b{font-weight:900}
+.formula{background:var(--purple-l); border-radius:14px; padding:10px 14px; font-size:.86rem;
+  text-align:center; font-weight:700; margin:10px 0;}
+.pgs{font-size:.78rem; color:var(--ink-soft); margin-bottom:6px;}
+.cases{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;}
+.cases button{padding:13px; font-family:inherit; font-weight:700; font-size:.92rem; cursor:pointer;
+  border:3px solid var(--line); border-radius:16px; background:#fff; color:var(--ink); box-shadow:0 4px 0 #efe7da;}
+.cases button:active{transform:translateY(3px); box-shadow:0 1px 0 #efe7da;}
+.cases button:disabled{opacity:.55}
+/* どれを選んだか・正解はどれかを、答えたあとに見えるようにする */
+.cases button.chosen{opacity:1; border-color:#f2a9bb; background:var(--pink-l);}
+.cases button.correct{opacity:1; border-color:#8ed3b6; background:var(--mint-l);}
+.cases button.correct::after{content:' ○'; font-weight:900; color:#2f8f6b;}
+.cases button.chosen.correct{border-color:#8ed3b6; background:var(--mint-l);}
+.row{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;}
+@media(max-width:600px){
+  body{padding:9px}
+  header h1{font-size:1.02rem}
+  .bench{gap:7px}
+  .stand{padding:8px 4px 10px}
+  .scene{height:128px}
+  .cases{grid-template-columns:1fr}
+}
+/* ボタンが1つ増えたぶん、せまい画面ではヘッダーを小さくして1行に収める */
+@media(max-width:820px){
+  header{padding:8px 12px !important; gap:6px !important;}
+  header .btn{font-size:.78rem !important; padding:7px 9px !important; min-height:32px !important;}
+  header h1{font-size:1rem !important;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>⚖️ 圧力ラボ</h1>
+  <span class="tag">中2・p.172-177</span>
+  <span class="badge" id="badge" hidden></span>
+  <span class="sp"></span>
+  <button class="btn ghost" id="soundBtn" onclick="toggleSound()">🔊 音</button>
+  <button class="btn help" onclick="openModal('helpModal')">？ つかいかた</button>
+  <button class="btn ghost" id="navBackBtn" onclick="backOne()" disabled>← もどる</button>
+  <button class="btn ghost" onclick="goHome()">🏠 さいしょ</button>
+</header>
+
+<!-- ══════ ホーム ══════ -->
+<section class="screen on" id="s-home">
+  <div class="card">
+    <h2>同じ重さなのに、しずみ方がちがう？</h2>
+    <p class="lead">水を入れたペットボトルを、大きさのちがう段ボールにのせてスポンジに立てる。<br>
+      重さは3本ともまったく同じ。それなのに、しずみ方はちがう。なぜだろう。</p>
+    <div class="menu">
+      <button onclick="startExp()">
+        <span class="t">① しずみ方をくらべる</span>
+        <span class="d">予想してから、3本を同時に立てて確かめる。教科書 p.172の「調べよう」。</span>
+        <span class="done" id="done-exp"></span>
+      </button>
+      <button onclick="startCalc()">
+        <span class="t">② 圧力を計算する</span>
+        <span class="d">力÷面積で圧力を出す。N/cm² と Pa の行き来までやる。</span>
+        <span class="done" id="done-calc"></span>
+      </button>
+      <button onclick="startCase()">
+        <span class="t">③ 道具のひみつをあばく</span>
+        <span class="d">スキー板・画びょう・鉛筆。なぜその形なのかを計算で説明する。</span>
+        <span class="done" id="done-case"></span>
+      </button>
+    </div>
+
+    <div class="ask">
+      <span class="q">？</span>
+      <span class="txt">圧力とは、何だろうか。
+        <small>鉛筆の両はしを同じ力でおさえると、とがった側の指のほうが強く感じる。それはなぜ？（教科書 p.172）</small></span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ ① 実験 ══════ -->
+<section class="screen" id="s-exp">
+  <div class="card">
+    <h2 id="exp-h">予想しよう</h2>
+    <p class="lead" id="exp-lead">3本とも同じペットボトル。ちがうのは下の段ボールの大きさだけ。<br>
+      <b>いちばん深くしずむのはどれ？</b> 予想をえらんでからボタンを押そう。</p>
+    <div class="bench" id="bench"></div>
+    <div id="exp-fb"></div>
+    <div id="exp-table"></div>
+    <div class="row">
+      <button class="btn go" id="exp-run" onclick="runExp()" disabled>のせてみる</button>
+      <button class="btn ghost" id="exp-again" onclick="startExp()" hidden>もういちど</button>
+      <button class="btn ghost" onclick="goHome()">やめる</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ ② 計算 ══════ -->
+<section class="screen" id="s-calc">
+  <div class="card">
+    <h2 id="calc-h">圧力を計算する</h2>
+    <div class="pgs" id="calc-pgs"></div>
+    <div class="formula">圧力〔Pa〕＝ 面を垂直におす力〔N〕 ÷ 力がはたらく面積〔m²〕
+      <small style="display:block; font-weight:500; font-size:.78rem; color:var(--ink-soft); margin-top:5px">
+        面積を cm² のまま計算すると 単位は N/cm² になる。　1N/cm² ＝ 10000Pa</small></div>
+    <div class="qbox" id="calc-q"></div>
+    <div class="calc">
+      <input type="text" inputmode="decimal" id="calc-in" placeholder="答え" autocomplete="off">
+      <span id="calc-unit" style="font-weight:900"></span>
+      <button class="btn go" id="calc-ans" onclick="checkCalc()">こたえあわせ</button>
+      <button class="btn ghost" onclick="hintCalc()">ヒント</button>
+    </div>
+    <div id="calc-fb"></div>
+    <div class="row">
+      <button class="btn go" id="calc-next" onclick="nextCalc()" hidden>つぎへ →</button>
+      <button class="btn ghost" onclick="goHome()">やめる</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ ③ 道具 ══════ -->
+<section class="screen" id="s-case">
+  <div class="card">
+    <h2 id="case-h">道具のひみつ</h2>
+    <div class="pgs" id="case-pgs"></div>
+    <div class="qbox" id="case-q"></div>
+    <div class="cases" id="case-choices"></div>
+    <div id="case-fb"></div>
+    <div class="row">
+      <button class="btn go" id="case-next" onclick="nextCase()" hidden>つぎへ →</button>
+      <button class="btn ghost" onclick="goHome()">やめる</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ 結果 ══════ -->
+<section class="screen" id="s-result">
+  <div class="card" style="text-align:center">
+    <h2 id="res-h">おつかれさま</h2>
+    <div style="font-size:2.4rem; font-weight:900; margin:8px 0" id="res-score">–</div>
+    <p class="lead" id="res-msg" style="text-align:center"></p>
+    <div class="row" style="justify-content:center">
+      <button class="btn main" id="res-retry">もういちど</button>
+      <button class="btn ghost" onclick="goHome()">さいしょへ</button>
+    </div>
+  </div>
+</section>
+
+<div class="modal" id="helpModal"><div class="box">
+  <h3>つかいかた</h3>
+  <p><b>①しずみ方をくらべる</b>　まず「どれが一番しずむか」を予想してえらぶ。それから「のせてみる」。<br>
+  予想が当たっても外れても、下に出る表で<b>圧力の値</b>を見くらべよう。</p>
+  <p><b>②圧力を計算する</b>　圧力＝力÷面積。面積の単位に気をつけて。<br>
+  1m² ＝ 10000cm² なので、<b>1N/cm² ＝ 10000Pa</b> になる。</p>
+  <p><b>③道具のひみつ</b>　スキー板や画びょうが、なぜその形なのかを考える。</p>
+  <button class="btn go" onclick="closeModal('helpModal')">とじる</button>
+</div></div>
+
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* ═══════ 共通ユーティリティ ═══════ */
+const APP_KEY='atsuryoku_lab';
+/* ← もどる：1つ前の画面にもどる（🏠 さいしょ＝ホームへ、とは別） */
+var NAV = [], NAV_BACK = false;
+function backOne(){
+  if(typeof ensureAudio === 'function') ensureAudio();
+  if(typeof sfx === 'function') sfx('click');
+  /* 動いているアニメは止めてから移る */
+  ['stopAnim','stopOrbit','stopAllTimers','raceStop','playStop','slopeStop','modelPause','pcStop','stopAll']
+    .forEach(function(f){ if(typeof window[f] === 'function'){ try{ window[f](); }catch(e){} } });
+  var prev = NAV.pop();
+  if(!prev || prev === 's-home'){ NAV = []; goHome(); return; }
+  NAV_BACK = true; showScreen(prev); NAV_BACK = false;
+}
+function showScreen(id){
+  var __cur = (document.querySelector('.screen.on') || {}).id;
+  if(!NAV_BACK && __cur && __cur !== id) NAV.push(__cur);
+  var __bb = document.getElementById('navBackBtn'); if(__bb) __bb.disabled = (id === 's-home');
+
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function goHome(){ ensureAudio(); sfx('click'); showScreen('s-home'); renderHome(); }
+function openModal(id){ document.getElementById(id).classList.add('show'); }
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+document.addEventListener('click', e=>{ if(e.target.classList.contains('modal')) e.target.classList.remove('show'); });
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape') document.querySelectorAll('.modal.show').forEach(m=>m.classList.remove('show'));
+});
+let toastT;
+function toast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2000);
+}
+let AC=null, soundOn=true;
+try{ soundOn=localStorage.getItem(APP_KEY+'_sound')!=='off'; }catch(e){}
+function ensureAudio(){
+  if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+  if(AC&&AC.state==='suspended') AC.resume();
+}
+function tone(f,d,t,v,dl){
+  if(!AC||!soundOn) return;
+  const t0=AC.currentTime+(dl||0), o=AC.createOscillator(), g=AC.createGain();
+  o.type=t||'sine'; o.frequency.value=f;
+  g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(v||.14,t0+.012);
+  g.gain.exponentialRampToValueAtTime(.0001,t0+d);
+  o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0+d+.02);
+}
+function sfx(n){
+  ensureAudio();
+  if(n==='click') tone(660,.07,'triangle',.09);
+  if(n==='ok'){ tone(784,.12,'sine',.14); tone(1047,.18,'sine',.12,.10); }
+  if(n==='ng') tone(196,.22,'sawtooth',.07);
+  if(n==='drop'){ tone(320,.16,'sine',.10); tone(220,.22,'sine',.08,.12); }
+  if(n==='clear'){ [523,659,784,1047].forEach((f,i)=>tone(f,.22,'sine',.13,i*.09)); }
+}
+function toggleSound(){
+  soundOn=!soundOn;
+  try{ localStorage.setItem(APP_KEY+'_sound', soundOn?'on':'off'); }catch(e){}
+  document.getElementById('soundBtn').textContent=soundOn?'🔊 音':'🔇 音';
+  if(soundOn){ ensureAudio(); sfx('click'); }
+}
+function loadProgress(){ try{ return JSON.parse(localStorage.getItem(APP_KEY+'_prog')||'{}'); }catch(e){ return {}; } }
+function saveProgress(p){ try{ localStorage.setItem(APP_KEY+'_prog', JSON.stringify(p)); }catch(e){} }
+function markDone(k){ const p=loadProgress(); p[k]=true; saveProgress(p); }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+/* 数値のまるめ（表示用）。ムダな 0 を消す */
+function fmt(n, dig){
+  const v = Number(n.toFixed(dig===undefined?2:dig));
+  return String(v);
+}
+
+/* ═══════ ① しずみ方をくらべる ═══════ */
+/* 水を入れたペットボトルにはたらく重力。7.2N にしてあるのは、
+   4/16/36cm² のどれで割っても割り切れて、生徒の筆算と表示がぴったり合うため。
+   1.8 / 0.45 / 0.2 N/cm²（面積比 1:4:9 に対して、圧力比は 36:9:4 の反比例） */
+const FORCE = 7.2;
+const BOARDS = [                       /* 正方形の段ボール（1辺cm） */
+  {side:2, w:34, depth:'深い'}, {side:4, w:58, depth:'中くらい'}, {side:6, w:82, depth:'浅い'}
+];
+let expPick=null, expDone=false;
+
+function areaCm2(b){ return b.side*b.side; }
+function pressureNcm2(b){ return FORCE/areaCm2(b); }           /* N/cm² */
+function pressurePa(b){ return pressureNcm2(b)*10000; }        /* 1cm²=0.0001m² → ×10000 */
+
+function startExp(){
+  ensureAudio(); sfx('click');
+  expPick=null; expDone=false;
+  document.getElementById('exp-h').textContent='予想しよう';
+  document.getElementById('exp-lead').innerHTML=
+    `3本とも同じペットボトル（重さ <b>${FORCE}N</b>）。ちがうのは下の段ボールの大きさだけ。<br>`+
+    '<b>いちばん深くしずむのはどれ？</b> 予想をえらんでからボタンを押そう。';
+  document.getElementById('exp-fb').innerHTML='';
+  document.getElementById('exp-table').innerHTML='';
+  document.getElementById('exp-run').disabled=true;
+  document.getElementById('exp-run').hidden=false;
+  document.getElementById('exp-again').hidden=true;
+  renderBench();
+  showScreen('s-exp');
+}
+
+function renderBench(){
+  const bench=document.getElementById('bench');
+  bench.innerHTML='';
+  BOARDS.forEach((b,i)=>{
+    const d=document.createElement('div');
+    d.className='stand'+(expPick===i?' pick':'');
+    d.onclick=()=>pickStand(i);
+    d.innerHTML=`
+      <div class="cap">${b.side}cm × ${b.side}cm</div>
+      <div class="sub">面積 ${areaCm2(b)}cm²</div>
+      <div class="scene">
+        <div class="bottle" id="bot${i}"></div>
+        <div class="board" id="brd${i}" style="width:${b.w}px"></div>
+        <div class="sponge"><div class="dent" id="dent${i}" style="width:${b.w}px; left:calc(50% - ${b.w/2}px)"></div>
+          <div class="depth" id="dep${i}"></div></div>
+      </div>`;
+    bench.appendChild(d);
+  });
+}
+
+function pickStand(i){
+  if(expDone) return;
+  ensureAudio(); sfx('click');
+  expPick=i;
+  document.getElementById('exp-run').disabled=false;
+  renderBench();
+}
+
+function runExp(){
+  if(expPick===null) return;
+  expDone=true;
+  sfx('drop');
+  document.getElementById('exp-run').hidden=true;
+  document.querySelectorAll('.stand').forEach(s=>s.classList.remove('pick'));
+
+  /* しずみ深さは圧力に比例させる（表示用のスケール） */
+  const maxP=Math.max(...BOARDS.map(pressureNcm2));
+  BOARDS.forEach((b,i)=>{
+    const ratio=pressureNcm2(b)/maxP;
+    const px=Math.round(4+ratio*30);               /* 4〜34px 沈む */
+    document.getElementById('dent'+i).style.height=px+'px';
+    document.getElementById('bot'+i).style.transform=`translateY(${px}px)`;
+    document.getElementById('brd'+i).style.transform=`translateY(${px}px)`;
+    /* 深さは言葉で返す。スポンジのしずみは圧力にきれいに比例するわけではないので、
+       数値を出すとうそになる。教科書 p.173 の表1も深さのちがいを見くらべる形。 */
+    const dep=document.getElementById('dep'+i);
+    dep.textContent=b.depth;
+    setTimeout(()=>dep.classList.add('show'),700);
+  });
+
+  const correct=0;                                 /* 面積が最小＝2cm角が一番しずむ */
+  const ok=(expPick===correct);
+  setTimeout(()=>{
+    sfx(ok?'ok':'ng');
+    document.getElementById('exp-h').textContent='結果';
+    document.getElementById('exp-lead').innerHTML=
+      `3本とも重さは同じ <b>${FORCE}N</b>。ちがうのは、ふれ合う面積だけ。<br>`+
+      '下の表で、面積としずみ方と圧力を見くらべよう。';
+    document.getElementById('exp-fb').innerHTML=
+      `<div class="feedback ${ok?'ok':'ng'}"><b>${ok?'予想どおり！':'予想とちがったね。'}</b>
+       いちばん深くしずんだのは、いちばん<b>面積が小さい 2cm×2cm</b>。
+       ペットボトルの重さは3本とも同じ ${FORCE}N なのに、<b>同じ面積あたりにはたらく力</b>がちがうからだ。</div>`;
+    showExpTable();
+    markDone('exp');
+    document.getElementById('exp-again').hidden=false;
+  },950);
+}
+
+function showExpTable(){
+  let rows='';
+  BOARDS.forEach((b,i)=>{
+    const min=(i===0)?' class="hl"':'';
+    rows+=`<tr><td${min}>${b.side}×${b.side}</td><td${min}>${areaCm2(b)}</td><td>${FORCE}</td>
+      <td${min}>${b.depth}</td>
+      <td${min}>${fmt(pressureNcm2(b),3)}</td><td${min}>${fmt(pressurePa(b),0)}</td></tr>`;
+  });
+  const maxP=Math.max(...BOARDS.map(pressureNcm2));
+  let bars='';
+  BOARDS.forEach(b=>{
+    const h=Math.round(pressureNcm2(b)/maxP*110);
+    bars+=`<div class="bar" style="height:${h}px"><span>${fmt(pressureNcm2(b),3)}</span><em>${areaCm2(b)}cm²</em></div>`;
+  });
+  document.getElementById('exp-table').innerHTML=`
+    <table>
+      <tr><th>段ボール</th><th>面積<br>(cm²)</th><th>力<br>(N)</th><th>しずみ方</th><th>圧力<br>(N/cm²)</th><th>圧力<br>(Pa)</th></tr>
+      ${rows}
+    </table>
+    <div style="font-size:.8rem; color:var(--ink-soft); margin-top:8px">↓ 面積と圧力のかんけい（たてが圧力 N/cm²）</div>
+    <div class="chart">${bars}</div>
+    <div style="height:26px"></div>
+    <div class="feedback hint"><b>圧力</b>とは、ふれ合う面を垂直におす<b>単位面積あたりの力</b>のこと。
+      面積が半分になれば圧力は2倍、面積が9分の1になれば圧力は9倍になる。
+      単位は <b>Pa（パスカル）</b>で、1Pa＝1N/m²。</div>`;
+}
+
+/* ═══════ ② 圧力を計算する ═══════ */
+const CALCS=[
+  {q:'面積 <b>4cm²</b> の面を、<b>12N</b> の力で垂直におした。圧力は何 N/cm²？',
+   ans:3, unit:'N/cm²', hint:'12 ÷ 4 を計算する。',
+   why:'12N ÷ 4cm² ＝ 3N/cm²。1cm²あたり3Nでおしていることになる。'},
+  {q:'面積 <b>30cm²</b> の面を、<b>6N</b> の力で垂直におした。圧力は何 N/cm²？',
+   ans:0.2, unit:'N/cm²', hint:'6 ÷ 30。1より小さくなる。',
+   why:'6N ÷ 30cm² ＝ 0.2N/cm²。面積が広いほど、1cm²あたりの力は小さくなる。'},
+  {q:'いま出した <b>0.2N/cm²</b> を <b>Pa</b> に直すと何Pa？',
+   ans:2000, unit:'Pa', hint:'1m² ＝ 10000cm²。だから 1N/cm² ＝ 10000Pa。',
+   why:'0.2 × 10000 ＝ 2000Pa。Paは1m²あたりで考えた圧力なので、cm²から直すと1万倍になる。'},
+  {q:'面積 <b>0.25m²</b> の板を、<b>500N</b> の力で垂直におした。圧力は何Pa？',
+   ans:2000, unit:'Pa', hint:'面積がはじめから m² なら、そのまま割ればPaが出る。',
+   why:'500N ÷ 0.25m² ＝ 2000Pa。1Pa＝1N/m²だから、m²で割ればそのままPaになる。'},
+  {q:'体重 <b>500N</b> の人が、片足の面積 <b>250cm²</b> の長ぐつで<b>両足</b>で立った。圧力は何 N/cm²？',
+   ans:1, unit:'N/cm²', hint:'両足だから、ふれ合う面積は250cm²ではない。',
+   why:'両足で 250×2＝500cm²。500N ÷ 500cm² ＝ 1N/cm²（＝10000Pa）。片足立ちになると面積が半分で圧力は2倍だ。'},
+];
+let cIdx=0, cScore=0, cTried=false;
+
+function startCalc(){
+  ensureAudio(); sfx('click');
+  cIdx=0; cScore=0;
+  showScreen('s-calc'); renderCalc();
+}
+function renderCalc(){
+  const c=CALCS[cIdx];
+  cTried=false;
+  document.getElementById('calc-pgs').textContent=`${cIdx+1} / ${CALCS.length} 問目`;
+  document.getElementById('calc-q').innerHTML=c.q;
+  document.getElementById('calc-unit').textContent=c.unit;
+  const inp=document.getElementById('calc-in');
+  inp.value=''; inp.disabled=false;
+  document.getElementById('calc-ans').disabled=false;
+  document.getElementById('calc-fb').innerHTML='';
+  document.getElementById('calc-next').hidden=true;
+  inp.focus();
+}
+function hintCalc(){
+  ensureAudio(); sfx('click');
+  document.getElementById('calc-fb').innerHTML=
+    `<div class="feedback hint"><b>ヒント</b> ${CALCS[cIdx].hint}</div>`;
+}
+function checkCalc(){
+  const c=CALCS[cIdx];
+  const raw=document.getElementById('calc-in').value.trim().replace(/[^0-9.\-]/g,'');
+  if(raw===''){ toast('数を入れてね'); return; }
+  const v=parseFloat(raw);
+  if(isNaN(v)){ toast('数字で答えてね'); return; }
+  const ok=Math.abs(v-c.ans) < Math.max(0.001, Math.abs(c.ans)*0.001);
+  sfx(ok?'ok':'ng');
+  if(ok){
+    if(!cTried) cScore++;
+    document.getElementById('calc-in').disabled=true;
+    document.getElementById('calc-ans').disabled=true;
+    document.getElementById('calc-fb').innerHTML=
+      `<div class="feedback ok"><b>正解！</b> ${c.why}</div>`;
+    document.getElementById('calc-next').hidden=false;
+  }else{
+    cTried=true;
+    document.getElementById('calc-fb').innerHTML=
+      `<div class="feedback ng"><b>ちがうみたい。</b> ${c.hint} もう一度どうぞ。</div>`;
+  }
+}
+function nextCalc(){
+  cIdx++;
+  if(cIdx<CALCS.length){ sfx('click'); renderCalc(); return; }
+  sfx('clear');
+  if(cScore>=CALCS.length-1) markDone('calc');
+  finish('圧力の計算', cScore, CALCS.length,
+    cScore===CALCS.length ? '単位の直しかたまで完ぺき。'
+    : '面積の単位（cm²かm²か）だけ、もう一度見直そう。', startCalc);
+}
+
+/* ═══════ ③ 道具のひみつ ═══════ */
+const CASES=[
+  {t:'スキー板',
+   q:'体重 <b>500N</b> の人が雪の上に立つ。長ぐつ（両足で 500cm²）と、スキー板（両足で 5000cm²）。<br><b>雪にしずみにくいのはどっち？</b>',
+   a:['長ぐつ','スキー板'], correct:1,
+   why:'長ぐつ 500N÷500cm²＝<b>1N/cm²</b>、スキー板 500N÷5000cm²＝<b>0.1N/cm²</b>。'+
+        'スキー板は接する面積を大きくして圧力を小さくし、しずみこまないようにした道具だ（教科書 p.172 図2）。'},
+  {t:'画びょう',
+   q:'画びょうを <b>10N</b> の力でおす。指がふれる頭の面積は <b>1cm²</b>、かべにささる針先は <b>0.01cm²</b>。<br><b>針先の圧力は、頭の何倍？</b>',
+   a:['10倍','100倍'], correct:1,
+   why:'頭 10N÷1cm²＝10N/cm²、針先 10N÷0.01cm²＝1000N/cm²。<b>100倍</b>だ。'+
+        '先端の面積を小さくして圧力を大きくし、穴をあけやすくしている（教科書 p.172 図3）。'},
+  {t:'鉛筆',
+   q:'鉛筆の両はしを同じ力でおさえる。<b>指が痛いのはどっち？</b>',
+   a:['とがった芯の側','平らな後ろの側'], correct:0,
+   why:'力の大きさは同じでも、芯の先はふれ合う面積がとても小さい。'+
+        'だから同じ面積あたりにはたらく力＝圧力が大きくなり、強く感じる（教科書 p.172 図1）。'},
+  {t:'ゾウとハイヒール',
+   q:'ゾウ（体重 40000N・足4本で 2400cm²）と、ハイヒールの人（体重 500N・かかと 1cm² に体重が集中）。<br><b>ゆかにかかる圧力が大きいのはどっち？</b>',
+   a:['ゾウ','ハイヒール'], correct:1,
+   why:'ゾウ 40000N÷2400cm²≒<b>17N/cm²</b>、ハイヒール 500N÷1cm²＝<b>500N/cm²</b>。'+
+        '体重が80倍ちがっても、面積が小さければ圧力は逆転する。力だけ見ていては見あやまる。'},
+];
+let kIdx=0, kScore=0;
+
+function startCase(){
+  ensureAudio(); sfx('click');
+  kIdx=0; kScore=0;
+  showScreen('s-case'); renderCase();
+}
+function renderCase(){
+  const c=CASES[kIdx];
+  document.getElementById('case-pgs').textContent=`${kIdx+1} / ${CASES.length}　${c.t}`;
+  document.getElementById('case-q').innerHTML=c.q;
+  document.getElementById('case-fb').innerHTML='';
+  document.getElementById('case-next').hidden=true;
+  const box=document.getElementById('case-choices');
+  box.innerHTML='';
+  c.a.forEach((label,i)=>{
+    const b=document.createElement('button');
+    b.textContent=label;
+    b.onclick=()=>answerCase(i);
+    box.appendChild(b);
+  });
+}
+function answerCase(i){
+  const c=CASES[kIdx];
+  const ok=(i===c.correct);
+  if(ok) kScore++;
+  sfx(ok?'ok':'ng');
+  document.querySelectorAll('#case-choices button').forEach((b,j)=>{
+    b.disabled=true;
+    if(j===i) b.classList.add('chosen');          /* 自分が選んだほう */
+    if(j===c.correct) b.classList.add('correct'); /* 正しいほう */
+  });
+  document.getElementById('case-fb').innerHTML=
+    `<div class="feedback ${ok?'ok':'ng'}"><b>${ok?'そのとおり。':'おしい。'}</b> ${c.why}</div>`;
+  document.getElementById('case-next').hidden=false;
+}
+function nextCase(){
+  kIdx++;
+  if(kIdx<CASES.length){ sfx('click'); renderCase(); return; }
+  sfx('clear');
+  if(kScore>=CASES.length-1) markDone('case');
+  finish('道具のひみつ', kScore, CASES.length,
+    kScore===CASES.length ? '力だけでなく、面積まで見られるようになった。'
+    : 'まちがえた場面をもう一度読み直してみよう。', startCase);
+}
+
+/* ═══════ 結果画面（共通） ═══════ */
+function finish(title, score, total, msg, retry){
+  document.getElementById('res-h').textContent=title;
+  document.getElementById('res-score').textContent=`${score} / ${total}`;
+  document.getElementById('res-msg').textContent=msg;
+  document.getElementById('res-retry').onclick=retry;
+  showScreen('s-result');
+}
+
+/* ═══════ ホーム描画 ═══════ */
+function renderHome(){
+  const p=loadProgress();
+  document.getElementById('done-exp').textContent = p.exp?'✓ やった':'';
+  document.getElementById('done-calc').textContent = p.calc?'✓ できた':'';
+  document.getElementById('done-case').textContent = p.case?'✓ できた':'';
+  const n=['exp','calc','case'].filter(k=>p[k]).length;
+  const badge=document.getElementById('badge');
+  badge.hidden = n===0;
+  badge.textContent = `できた ${n} / 3`;
+}
+
+/* Enterでこたえあわせ */
+document.getElementById('calc-in').addEventListener('keydown', e=>{
+  if(e.key==='Enter' && !document.getElementById('calc-ans').disabled) checkCalc();
+});
+
+document.getElementById('soundBtn').textContent = soundOn?'🔊 音':'🔇 音';
+renderBench();
+renderHome();
+</script>
+</body>
+</html>
