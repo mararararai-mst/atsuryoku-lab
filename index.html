@@ -3,666 +3,1018 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>圧力ラボ｜中2理科・力と面積</title>
-<meta name="description" content="同じ重さでも、ふれ合う面積が変わるとスポンジのしずみ方が変わる。予想→実験→計算で「圧力」をつかむ中2理科「気象の観測」第1章 圧力と大気圧のシミュレーション教材。">
-<meta property="og:title" content="圧力ラボ｜同じ重さなのに、しずみ方がちがう">
-<meta property="og:description" content="段ボールの面積を変えて3本同時に実験。しずみ方をくらべて、圧力を計算して、スキー板や画びょうのひみつまでたどりつく。中2理科 p.172-177。">
+<title>圧力ラボ｜中２理科・圧力と大気圧</title>
+<meta name="description" content="１㎡＝板１枚。力の矢印を板１枚ずつに分けて、圧力・力・面積の求め方を図で確かめる。スポンジのしずみ方、大気圧、体験コーナーも動かして考える中２理科「圧力と大気圧」の教材。">
+<meta property="og:title" content="圧力ラボ｜１㎡あたりの力を、板で見る">
+<meta property="og:description" content="圧力・力・面積の求め方／しずみ方／大気圧／体験コーナー。中２理科 教科書p.172-176。">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M38 6h24v46h18L50 94 20 52h18z' fill='%23e0353f'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --pink:#ffb8c8; --pink-l:#ffe3ea; --mint:#a8e6cf; --mint-l:#dcf6ec;
-  --yellow:#ffe08a; --yellow-l:#fff4d6; --purple:#c8b6ff; --purple-l:#ece6ff;
-  --blue:#9ad0ec; --blue-l:#e0f1fb;
-  --ink:#4a4458; --ink-soft:#7d7791; --paper:#fffdf8; --line:#e8e2d8;
+  --bg:#f4ece0; --panel:#ffffff; --ink:#2b2a33; --sub:#5e564c; --btn:#efe6d8; --btn-ink:#2b2a33;
+  --go:#1f6fb2; --go-ink:#ffffff; --sel:#2b2a33; --hint-bg:#f6f1e8; --ok:#1d7a46; --ng:#b3362c;
+  /* 物の色 */
+  --wood:#d39a4c; --wood-l:#e8b66e; --wood-d:#9c6526; --wood-dd:#83531c; --ghost:#efe2cc; --grid:#7a4b17;
+  --force:#e0353f; --force-l:#f2737a; --force-d:#a8202a;
+  --air:#2f6fc0; --air-dot:#7fb3e3; --air-l:#cfe3f6; --air-m:#a9cdee;
+  --sponge:#f2cf3f; --sponge-l:#f8e27e; --sponge-d:#c9a21c; --desk:#c9b49a; --desk-d:#9b8468; --floor:#ebe2d3;
 }
-*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-body{
-  margin:0; color:var(--ink);
-  font-family:'Zen Maru Gothic','Hiragino Maru Gothic ProN','BIZ UDPGothic','Yu Gothic UI','Meiryo',sans-serif;
-  background:
-    radial-gradient(circle at 12% 18%, var(--blue-l) 0, transparent 38%),
-    radial-gradient(circle at 88% 12%, var(--purple-l) 0, transparent 40%),
-    radial-gradient(circle at 50% 95%, var(--mint-l) 0, transparent 45%),
-    #fef9f3;
-  min-height:100vh; padding:14px; font-weight:500;
-}
-.wrap{max-width:1000px; margin:0 auto;}
-header{
-  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
-  background:var(--paper); border:3px solid #fff; border-radius:22px;
-  box-shadow:0 6px 0 #efe7da, 0 10px 24px rgba(120,100,80,.12);
-  padding:11px 16px; margin-bottom:14px;
-}
-header h1{font-size:1.18rem; margin:0; font-weight:900; letter-spacing:.02em;}
-header .sp{flex:1}
-.badge{font-size:.8rem; font-weight:900; background:var(--yellow-l); color:#a06f00;
-  border-radius:999px; padding:4px 12px;}
-.tag{font-size:.74rem; font-weight:700; background:var(--blue-l); color:#3d7a9c;
-  border-radius:999px; padding:3px 10px;}
-/* 単元のといかけ（教科書 p.172「？」） */
-.ask{display:flex; gap:12px; align-items:center; background:var(--yellow-l);
-  border:3px dashed #eecf7a; border-radius:20px; padding:14px 18px; margin-top:14px;}
-.ask .q{font-size:1.7rem; font-weight:900; color:#c99a2e; line-height:1}
-.ask .txt{font-size:.95rem; font-weight:900; line-height:1.6}
-.ask .txt small{display:block; font-size:.78rem; font-weight:500; color:var(--ink-soft); margin-top:3px;}
-.btn{border:none; border-radius:14px; padding:9px 14px; font-size:.88rem; color:var(--ink);
-  font-family:inherit; font-weight:700; background:var(--mint-l); cursor:pointer;
-  box-shadow:0 4px 0 rgba(0,0,0,.08); transition:.12s;}
-.btn:hover{filter:brightness(1.04)}
-.btn:active{transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.08);}
-.btn:disabled{opacity:.45; cursor:not-allowed; transform:none;}
-.btn.ghost{background:#fff; border:2px solid var(--line);}
-.btn.help{background:var(--purple-l); color:#6b4fb0;}
-.btn.main{background:var(--pink); color:#fff; font-size:1rem; padding:12px 20px;}
-.btn.go{background:var(--mint); font-size:1rem; padding:12px 20px;}
-.card{background:var(--paper); border:3px solid #fff; border-radius:22px;
-  box-shadow:0 6px 0 #efe7da, 0 10px 24px rgba(120,100,80,.10);
-  padding:16px 18px; margin-bottom:14px;}
-.card h2{margin:0 0 10px; font-size:1.02rem; font-weight:900;}
-.lead{font-size:.85rem; color:var(--ink-soft); margin:-4px 0 12px; line-height:1.7;}
-.screen{display:none}
-.screen.on{display:block; animation:fadein .25s}
-@keyframes fadein{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
-.menu{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px;}
-.menu button{text-align:left; border:3px solid var(--line); border-radius:18px; background:#fff;
-  padding:14px 16px; font-family:inherit; cursor:pointer; color:var(--ink);
-  box-shadow:0 5px 0 #efe7da; transition:.12s;}
-.menu button:hover{border-color:var(--pink); box-shadow:0 5px 0 var(--pink-l);}
-.menu button:active{transform:translateY(3px); box-shadow:0 2px 0 #efe7da;}
-.menu .t{font-weight:900; font-size:1rem; display:block; margin-bottom:3px;}
-.menu .d{font-size:.79rem; color:var(--ink-soft); line-height:1.55;}
-.menu .done{font-size:.72rem; color:#2f8f6b; font-weight:900;}
-.feedback{border-radius:16px; padding:12px 15px; font-size:.9rem; line-height:1.75;
-  border:2px dashed var(--line); background:#fff; margin-top:12px;}
-.feedback.ok{background:var(--mint-l); border-color:#8ed3b6; border-style:solid;}
-.feedback.ng{background:var(--pink-l); border-color:#f2a9bb; border-style:solid;}
-.feedback.hint{background:var(--yellow-l); border-color:#eecf7a;}
-.feedback b{font-weight:900}
-.modal{position:fixed; inset:0; background:rgba(74,68,88,.45); display:none;
-  align-items:center; justify-content:center; padding:18px; z-index:50;}
-.modal.show{display:flex}
-.modal .box{background:var(--paper); border-radius:24px; max-width:540px; width:100%;
-  padding:22px 24px; box-shadow:0 12px 40px rgba(0,0,0,.25); max-height:88vh; overflow:auto;}
-.modal h3{margin:0 0 10px; font-weight:900}
-.modal p,.modal li{font-size:.88rem; line-height:1.75}
-.toast{position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(20px);
-  opacity:0; background:var(--ink); color:#fff; padding:11px 20px; border-radius:999px;
-  font-weight:700; font-size:.9rem; transition:.25s; pointer-events:none; z-index:60;}
-.toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
-
-/* ───── 実験台（スポンジ3つ） ───── */
-.bench{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:10px 0 6px;}
-.stand{background:#fff; border:3px solid var(--line); border-radius:18px; padding:10px 8px 12px; text-align:center;
-  cursor:pointer; transition:.15s;}
-.stand.pick{border-color:var(--pink); box-shadow:0 0 0 4px var(--pink-l);}
-.stand.dim{opacity:.5}
-.stand .cap{font-size:.82rem; font-weight:900; margin-bottom:2px;}
-.stand .sub{font-size:.72rem; color:var(--ink-soft); margin-bottom:8px;}
-.scene{position:relative; height:150px; display:flex; flex-direction:column; justify-content:flex-end; align-items:center;}
-/* ボトルと段ボールはスポンジより前面に置く。z-indexを外すと、
-   しずんだぶんだけスポンジの下にもぐって段ボールが消えて見える。 */
-.bottle{width:34px; height:56px; background:linear-gradient(180deg,#cfeaf7,#9ad0ec);
-  border:2px solid #7bb8d8; border-radius:6px 6px 8px 8px; position:relative; z-index:3;
-  transition:transform .9s cubic-bezier(.3,.9,.4,1);}
-.bottle::before{content:''; position:absolute; top:-9px; left:50%; transform:translateX(-50%);
-  width:13px; height:9px; background:#f6c6d4; border:2px solid #e39cb0; border-radius:3px 3px 0 0;}
-.board{background:#e8c89b; border:2px solid #c9a173; border-radius:3px; height:9px;
-  position:relative; z-index:3; transition:transform .9s cubic-bezier(.3,.9,.4,1);}
-.sponge{width:100%; height:58px; background:repeating-linear-gradient(45deg,#f3ede4,#f3ede4 5px,#eae2d5 5px,#eae2d5 10px);
-  border:2px solid var(--line); border-radius:7px; position:relative; overflow:hidden; z-index:1;}
-.dent{position:absolute; top:0; background:rgba(150,128,105,.38); border-radius:0 0 6px 6px;
-  transition:height .9s cubic-bezier(.3,.9,.4,1); height:0;}
-.depth{position:absolute; left:0; right:0; bottom:4px; font-size:.76rem; font-weight:900;
-  color:#6d5f50; opacity:0; transition:.4s; z-index:2;}
-.depth.show{opacity:1}
-table{width:100%; border-collapse:collapse; font-size:.82rem; margin-top:10px;}
-th,td{border:2px solid var(--line); padding:6px 5px; text-align:center;}
-th{background:var(--mint-l); font-weight:700}
-td.hl{background:var(--yellow-l); font-weight:900}
-.chart{display:flex; align-items:flex-end; gap:26px; height:130px; padding:8px 6px 0;
-  border-bottom:3px solid var(--line); margin-top:12px; max-width:520px;}
-.chart .bar{flex:1; max-width:110px; background:linear-gradient(180deg,var(--pink),#f79bb0); border-radius:8px 8px 0 0;
-  position:relative; transition:height .8s cubic-bezier(.3,.9,.4,1); min-height:3px;}
-.chart .bar span{position:absolute; top:-19px; left:0; right:0; font-size:.72rem; font-weight:900;}
-.chart .bar em{position:absolute; bottom:-24px; left:0; right:0; font-size:.72rem; font-style:normal; color:var(--ink-soft);}
-.calc{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px;}
-.calc input{font-family:inherit; font-weight:900; font-size:1.05rem; width:120px; padding:9px 11px;
-  border:3px solid var(--line); border-radius:13px; background:#fff; color:var(--ink); text-align:right;}
-.calc input:focus{outline:none; border-color:var(--pink);}
-.qbox{background:var(--blue-l); border-radius:16px; padding:13px 16px; font-size:.95rem; line-height:1.8;}
-.qbox b{font-weight:900}
-.formula{background:var(--purple-l); border-radius:14px; padding:10px 14px; font-size:.86rem;
-  text-align:center; font-weight:700; margin:10px 0;}
-.pgs{font-size:.78rem; color:var(--ink-soft); margin-bottom:6px;}
-.cases{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;}
-.cases button{padding:13px; font-family:inherit; font-weight:700; font-size:.92rem; cursor:pointer;
-  border:3px solid var(--line); border-radius:16px; background:#fff; color:var(--ink); box-shadow:0 4px 0 #efe7da;}
-.cases button:active{transform:translateY(3px); box-shadow:0 1px 0 #efe7da;}
-.cases button:disabled{opacity:.55}
-/* どれを選んだか・正解はどれかを、答えたあとに見えるようにする */
-.cases button.chosen{opacity:1; border-color:#f2a9bb; background:var(--pink-l);}
-.cases button.correct{opacity:1; border-color:#8ed3b6; background:var(--mint-l);}
-.cases button.correct::after{content:' ○'; font-weight:900; color:#2f8f6b;}
-.cases button.chosen.correct{border-color:#8ed3b6; background:var(--mint-l);}
-.row{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;}
-@media(max-width:600px){
-  body{padding:9px}
-  header h1{font-size:1.02rem}
-  .bench{gap:7px}
-  .stand{padding:8px 4px 10px}
-  .scene{height:128px}
-  .cases{grid-template-columns:1fr}
-}
-/* ボタンが1つ増えたぶん、せまい画面ではヘッダーを小さくして1行に収める */
-@media(max-width:820px){
-  header{padding:8px 12px !important; gap:6px !important;}
-  header .btn{font-size:.78rem !important; padding:7px 9px !important; min-height:32px !important;}
-  header h1{font-size:1rem !important;}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"UD デジタル 教科書体 N-R","UD Digi Kyokasho N-R","Zen Maru Gothic",sans-serif;
+  display:flex;flex-direction:column;min-height:100vh}
+header{display:flex;align-items:center;gap:16px;padding:12px 18px 6px;flex-wrap:wrap}
+header h1{font-family:"Zen Maru Gothic";font-weight:900;font-size:24px;margin:0;letter-spacing:.04em}
+header .pg{font-size:12px;color:var(--sub)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+header .tabs{margin-left:auto}
+button{font-family:"Zen Maru Gothic",sans-serif;font-weight:700;border:0;cursor:pointer;border-radius:14px;
+  transition:transform .08s;-webkit-tap-highlight-color:transparent}
+button:active{transform:translateY(4px)}
+button:disabled{opacity:.45;cursor:default}
+.tab{background:var(--btn);color:var(--btn-ink);font-size:15px;padding:10px 16px;border:3px solid transparent}
+.tab.on{border-color:var(--sel)}
+.tab.sm{font-size:14px;padding:7px 12px}
+.screen{display:none;flex:1;gap:14px;padding:8px 18px 18px;min-height:0}
+.screen.on{display:flex}
+.stage{flex:1.65;background:var(--panel);border-radius:22px;display:flex;flex-direction:column;align-items:stretch;justify-content:center;min-height:360px;padding:8px 10px 12px}
+.stage svg{width:100%;flex:1;min-height:0;max-height:calc(100vh - 150px)}
+.ops{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:0 6px}
+.ops .msg{font-family:"Zen Maru Gothic";font-weight:700;font-size:16px;color:var(--sub)}
+.side{flex:1;background:var(--panel);border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:300px;overflow-y:auto;max-height:calc(100vh - 80px)}
+.q{font-size:20px;line-height:1.6;font-weight:700;margin:0;word-break:auto-phrase}
+.note{font-size:14px;color:var(--sub);line-height:1.6;margin:0}
+.ansrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ansrow input{font-size:24px;width:96px;padding:6px 10px;border-radius:12px;border:3px solid var(--sub);background:transparent;color:var(--ink);
+  font-family:"Zen Maru Gothic";font-weight:700;text-align:right}
+.ansrow .unit,.ansrow .op{font-size:22px;font-weight:700;font-family:"Zen Maru Gothic"}
+.go{background:var(--go);color:var(--go-ink);font-size:17px;padding:12px 20px}
+.sub{background:var(--btn);color:var(--btn-ink);font-size:15px;padding:10px 16px}
+.hints{display:flex;flex-direction:column;gap:8px}
+.hint{background:var(--hint-bg);border-radius:12px;padding:10px 14px;font-size:16px;line-height:1.5;animation:pop .35s ease-out}
+.hint b{font-family:"Zen Maru Gothic"}
+.fb{font-size:17px;font-weight:700;min-height:1.5em;line-height:1.5}
+.fb.ok{color:var(--ok)} .fb.ng{color:var(--ng)}
+.sum{border-radius:14px;padding:12px 14px;background:var(--hint-bg);font-size:16px;line-height:1.7;animation:pop .35s ease-out}
+.sum .big{font-family:"Zen Maru Gothic";font-weight:900;font-size:24px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.bottom{margin-top:auto}
+.lab{font-family:"Zen Maru Gothic";font-weight:700;font-size:14px;color:var(--sub);margin:2px 0 -4px}
+/* 求め方の３つの段 */
+.step{border-radius:16px;background:var(--hint-bg);padding:12px 14px;display:flex;flex-direction:column;gap:8px;animation:pop .35s ease-out}
+.step.done{background:transparent;padding:4px 14px}
+.stitle{font-family:"Zen Maru Gothic";font-weight:900;font-size:15px;color:var(--sub)}
+.sent{margin:0;font-size:18px;line-height:1.8;word-break:auto-phrase}
+.ph{display:inline-block}
+@media (max-width:520px){.sent{font-size:16px}}
+body{word-break:auto-phrase}
+.step.done .sent{font-size:15px;line-height:1.6;color:var(--sub)}
+.blank{display:inline-block;min-width:5em;border-bottom:3px solid var(--ink);text-align:center;font-family:"Zen Maru Gothic";font-weight:900;padding:0 4px}
+.blank.fill{color:var(--go);border-bottom-color:var(--go)}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opt{background:#fff;color:var(--ink);font-size:17px;padding:10px 18px;border:3px solid transparent}
+.opt.ngpick{border-color:var(--ng);color:var(--ng)}
+.figask{display:flex;gap:8px;flex-wrap:wrap;align-items:center;width:100%;padding-top:4px}
+.figask .opt{background:var(--btn);font-size:16px;padding:8px 18px}
+.figask .ngm{color:var(--ng)}
+.figask.late{animation:figIn .4s 1.5s both}
+@keyframes figIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.bubble{font-family:"Zen Maru Gothic";font-weight:900;font-size:18px;background:#fff;border-radius:16px;padding:8px 14px;align-self:flex-start}
+.bubble b{color:var(--force-d);font-size:22px}
+table.rec{border-collapse:collapse;width:100%;font-size:15px}
+table.rec th,table.rec td{padding:6px 6px;text-align:center;border-bottom:2px solid var(--hint-bg)}
+table.rec th{font-family:"Zen Maru Gothic";font-size:13px;color:var(--sub)}
+table.rec td.bar{text-align:left}
+.dbar{display:inline-block;height:12px;border-radius:6px;background:var(--sponge-d)}
+input[type=range]{width:100%;accent-color:var(--go)}
+.choice{display:flex;flex-direction:column;gap:8px}
+.choice button{background:var(--btn);color:var(--btn-ink);font-size:16px;padding:10px 14px;text-align:left;border:3px solid transparent}
+.choice button.pick{border-color:var(--sel)}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* SVG */
+.lbl{font-family:"Zen Maru Gothic";font-weight:900;fill:var(--ink)}
+.flbl{font-family:"Zen Maru Gothic";font-weight:900;fill:var(--force-d)}
+.albl{font-family:"Zen Maru Gothic";font-weight:900;fill:var(--air)}
+.wt{font-family:"Zen Maru Gothic";font-weight:900;fill:#fff;pointer-events:none}
+.move{transition:transform .7s cubic-bezier(.3,.8,.3,1),opacity .4s}
+.fade{transition:opacity .4s}
+.anim{transition:transform .9s cubic-bezier(.3,.8,.3,1)}
+.tb{transform-box:fill-box}
+.hit{cursor:pointer}
+@media (max-width:760px){
+  .screen{flex-direction:column}
+  .side{min-width:0;max-height:none}
+  .stage svg{max-height:none}
+  header h1{font-size:21px}
+  header .tabs{margin-left:0}
 }
 </style>
 </head>
 <body>
-<div class="wrap">
-
 <header>
-  <h1>⚖️ 圧力ラボ</h1>
-  <span class="tag">中2・p.172-177</span>
-  <span class="badge" id="badge" hidden></span>
-  <span class="sp"></span>
-  <button class="btn ghost" id="soundBtn" onclick="toggleSound()">🔊 音</button>
-  <button class="btn help" onclick="openModal('helpModal')">？ つかいかた</button>
-  <button class="btn ghost" id="navBackBtn" onclick="backOne()" disabled>← もどる</button>
-  <button class="btn ghost" onclick="goHome()">🏠 さいしょ</button>
+  <h1>圧力ラボ</h1><span class="pg">中２　教科書ｐ.１７２〜１７６</span>
+  <div class="tabs" id="mainTabs">
+    <button class="tab on" data-s="calc">求め方</button>
+    <button class="tab" data-s="sponge">しずみ方</button>
+    <button class="tab" data-s="atm">大気圧</button>
+    <button class="tab" data-s="taiken">体験コーナー</button>
+  </div>
 </header>
 
-<!-- ══════ ホーム ══════ -->
-<section class="screen on" id="s-home">
-  <div class="card">
-    <h2>同じ重さなのに、しずみ方がちがう？</h2>
-    <p class="lead">水を入れたペットボトルを、大きさのちがう段ボールにのせてスポンジに立てる。<br>
-      重さは3本ともまったく同じ。それなのに、しずみ方はちがう。なぜだろう。</p>
-    <div class="menu">
-      <button onclick="startExp()">
-        <span class="t">① しずみ方をくらべる</span>
-        <span class="d">予想してから、3本を同時に立てて確かめる。教科書 p.172の「調べよう」。</span>
-        <span class="done" id="done-exp"></span>
-      </button>
-      <button onclick="startCalc()">
-        <span class="t">② 圧力を計算する</span>
-        <span class="d">力÷面積で圧力を出す。N/cm² と Pa の行き来までやる。</span>
-        <span class="done" id="done-calc"></span>
-      </button>
-      <button onclick="startCase()">
-        <span class="t">③ 道具のひみつをあばく</span>
-        <span class="d">スキー板・画びょう・鉛筆。なぜその形なのかを計算で説明する。</span>
-        <span class="done" id="done-case"></span>
-      </button>
+<!-- 1 求め方 -->
+<section class="screen on" id="s-calc">
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 640 480" aria-label="板と力の矢印"></svg>
+    <div class="ops" id="calcOps"></div>
+  </div>
+  <div class="side">
+    <div class="tabs" id="calcTabs">
+      <button class="tab sm on" data-k="p">① 圧力</button>
+      <button class="tab sm" data-k="f">② 力</button>
+      <button class="tab sm" data-k="a">③ 面積</button>
+      <button class="tab sm" data-k="ex">例題</button>
     </div>
+    <div class="tabs" id="exTabs" style="display:none"></div>
+    <div class="row" id="unitRow" style="align-items:center">
+      <span class="lab" style="margin:0">力を</span>
+      <span class="tabs" id="unitTabs">
+        <button class="tab sm on" data-u="n">Ｎで考える</button>
+        <button class="tab sm" data-u="yen">円で考える</button>
+      </span>
+    </div>
+    <p class="q" id="q"></p>
+    <div id="steps" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="row bottom"><button class="sub" id="nextBtn">べつの数で</button></div>
+  </div>
+</section>
 
-    <div class="ask">
-      <span class="q">？</span>
-      <span class="txt">圧力とは、何だろうか。
-        <small>鉛筆の両はしを同じ力でおさえると、とがった側の指のほうが強く感じる。それはなぜ？（教科書 p.172）</small></span>
+<!-- 2 しずみ方 -->
+<section class="screen" id="s-sponge">
+  <div class="stage"><svg id="svg2" viewBox="0 0 640 430" aria-label="スポンジのしずみ方"></svg></div>
+  <div class="side">
+    <p class="q">同じペットボトルでも、板の大きさでしずみ方は変わる？　板と水の量を変えて、のせてくらべよう。</p>
+    <p class="lab">板（正方形）の１辺</p>
+    <div class="tabs" id="spSide"></div>
+    <p class="lab">ペットボトルの水</p>
+    <div class="tabs" id="spForce"></div>
+    <div class="row"><button class="go" id="spPut">のせる</button></div>
+    <table class="rec" id="spRec"><thead><tr><th>面積</th><th>力</th><th>しずみ方</th><th id="spColP" style="display:none">１㎠あたりの力</th></tr></thead><tbody></tbody></table>
+    <div id="spAsk"></div>
+  </div>
+</section>
+
+<!-- 3 大気圧 -->
+<section class="screen" id="s-atm">
+  <div class="stage"><svg id="svg3" viewBox="0 0 640 430" aria-label="大気圧"></svg></div>
+  <div class="side">
+    <div class="tabs" id="atmTabs">
+      <button class="tab sm on" data-m="h">高さと大気圧</button>
+      <button class="tab sm" data-m="d">はたらく向き</button>
+    </div>
+    <div id="atmH">
+      <p class="q">山に登ると、閉じたお菓子のふくろがふくらむ。なぜだろう？</p>
+      <p class="lab">高さ（標高）</p>
+      <input type="range" id="alt" min="0" max="8849" step="1" value="0" aria-label="標高">
+      <div class="row" id="altBtns"></div>
+      <div class="hints" id="atmHints"></div>
+      <div class="row bottom"><button class="sub" id="atmHintBtn">ヒント</button></div>
+    </div>
+    <div id="atmD" style="display:none">
+      <p class="q">注射器の中に、発泡ポリスチレンの立方体。ピストンをおすと、形はどうなる？</p>
+      <div class="row"><button class="go" id="pushBtn">ピストンをおす</button><button class="sub" id="pullBtn">もどす</button></div>
+      <div class="hints" id="atmDHints"></div>
+      <div class="row bottom"><button class="sub" id="atmDHintBtn">ヒント</button></div>
     </div>
   </div>
 </section>
 
-<!-- ══════ ① 実験 ══════ -->
-<section class="screen" id="s-exp">
-  <div class="card">
-    <h2 id="exp-h">予想しよう</h2>
-    <p class="lead" id="exp-lead">3本とも同じペットボトル。ちがうのは下の段ボールの大きさだけ。<br>
-      <b>いちばん深くしずむのはどれ？</b> 予想をえらんでからボタンを押そう。</p>
-    <div class="bench" id="bench"></div>
-    <div id="exp-fb"></div>
-    <div id="exp-table"></div>
-    <div class="row">
-      <button class="btn go" id="exp-run" onclick="runExp()" disabled>のせてみる</button>
-      <button class="btn ghost" id="exp-again" onclick="startExp()" hidden>もういちど</button>
-      <button class="btn ghost" onclick="goHome()">やめる</button>
-    </div>
+<!-- 4 体験コーナー -->
+<section class="screen" id="s-taiken">
+  <div class="stage"><svg id="svg4" viewBox="0 0 640 430" aria-label="体験コーナー"></svg></div>
+  <div class="side">
+    <div class="tabs" id="tkTabs"></div>
+    <p class="q" id="tkTitle"></p>
+    <p class="note" id="tkHow"></p>
+    <div class="row"><button class="go" id="tkPlay">やってみる</button><button class="sub" id="tkReset">もどす</button></div>
+    <p class="q" id="tkQ" style="font-size:18px"></p>
+    <div class="hints" id="tkHints"></div>
+    <div class="row bottom"><button class="sub" id="tkHintBtn">ヒント</button></div>
   </div>
 </section>
-
-<!-- ══════ ② 計算 ══════ -->
-<section class="screen" id="s-calc">
-  <div class="card">
-    <h2 id="calc-h">圧力を計算する</h2>
-    <div class="pgs" id="calc-pgs"></div>
-    <div class="formula">圧力〔Pa〕＝ 面を垂直におす力〔N〕 ÷ 力がはたらく面積〔m²〕
-      <small style="display:block; font-weight:500; font-size:.78rem; color:var(--ink-soft); margin-top:5px">
-        面積を cm² のまま計算すると 単位は N/cm² になる。　1N/cm² ＝ 10000Pa</small></div>
-    <div class="qbox" id="calc-q"></div>
-    <div class="calc">
-      <input type="text" inputmode="decimal" id="calc-in" placeholder="答え" autocomplete="off">
-      <span id="calc-unit" style="font-weight:900"></span>
-      <button class="btn go" id="calc-ans" onclick="checkCalc()">こたえあわせ</button>
-      <button class="btn ghost" onclick="hintCalc()">ヒント</button>
-    </div>
-    <div id="calc-fb"></div>
-    <div class="row">
-      <button class="btn go" id="calc-next" onclick="nextCalc()" hidden>つぎへ →</button>
-      <button class="btn ghost" onclick="goHome()">やめる</button>
-    </div>
-  </div>
-</section>
-
-<!-- ══════ ③ 道具 ══════ -->
-<section class="screen" id="s-case">
-  <div class="card">
-    <h2 id="case-h">道具のひみつ</h2>
-    <div class="pgs" id="case-pgs"></div>
-    <div class="qbox" id="case-q"></div>
-    <div class="cases" id="case-choices"></div>
-    <div id="case-fb"></div>
-    <div class="row">
-      <button class="btn go" id="case-next" onclick="nextCase()" hidden>つぎへ →</button>
-      <button class="btn ghost" onclick="goHome()">やめる</button>
-    </div>
-  </div>
-</section>
-
-<!-- ══════ 結果 ══════ -->
-<section class="screen" id="s-result">
-  <div class="card" style="text-align:center">
-    <h2 id="res-h">おつかれさま</h2>
-    <div style="font-size:2.4rem; font-weight:900; margin:8px 0" id="res-score">–</div>
-    <p class="lead" id="res-msg" style="text-align:center"></p>
-    <div class="row" style="justify-content:center">
-      <button class="btn main" id="res-retry">もういちど</button>
-      <button class="btn ghost" onclick="goHome()">さいしょへ</button>
-    </div>
-  </div>
-</section>
-
-<div class="modal" id="helpModal"><div class="box">
-  <h3>つかいかた</h3>
-  <p><b>①しずみ方をくらべる</b>　まず「どれが一番しずむか」を予想してえらぶ。それから「のせてみる」。<br>
-  予想が当たっても外れても、下に出る表で<b>圧力の値</b>を見くらべよう。</p>
-  <p><b>②圧力を計算する</b>　圧力＝力÷面積。面積の単位に気をつけて。<br>
-  1m² ＝ 10000cm² なので、<b>1N/cm² ＝ 10000Pa</b> になる。</p>
-  <p><b>③道具のひみつ</b>　スキー板や画びょうが、なぜその形なのかを考える。</p>
-  <button class="btn go" onclick="closeModal('helpModal')">とじる</button>
-</div></div>
-
-<div class="toast" id="toast"></div>
-</div>
-
 <script>
-/* ═══════ 共通ユーティリティ ═══════ */
-const APP_KEY='atsuryoku_lab';
-/* ← もどる：1つ前の画面にもどる（🏠 さいしょ＝ホームへ、とは別） */
-var NAV = [], NAV_BACK = false;
-function backOne(){
-  if(typeof ensureAudio === 'function') ensureAudio();
-  if(typeof sfx === 'function') sfx('click');
-  /* 動いているアニメは止めてから移る */
-  ['stopAnim','stopOrbit','stopAllTimers','raceStop','playStop','slopeStop','modelPause','pcStop','stopAll']
-    .forEach(function(f){ if(typeof window[f] === 'function'){ try{ window[f](); }catch(e){} } });
-  var prev = NAV.pop();
-  if(!prev || prev === 's-home'){ NAV = []; goHome(); return; }
-  NAV_BACK = true; showScreen(prev); NAV_BACK = false;
+const APP_KEY='atsuryoku_lab_v2';
+const Z=s=>String(s).replace(/[0-9]/g,d=>String.fromCharCode(d.charCodeAt(0)+0xFEE0));
+const H=s=>String(s).replace(/[０-９]/g,d=>String.fromCharCode(d.charCodeAt(0)-0xFEE0)).replace(/[．。]/g,'.').replace(/[^\d.\-]/g,'');
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+let cur=null; // 描画先のsvg
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);(parent||cur).appendChild(e);return e;}
+function txt(x,y,s,cls,size,anchor,parent){const t=el('text',{x,y,class:cls,'font-size':size,'text-anchor':anchor||'middle'},parent);t.textContent=s;return t;}
+/* 下向きの矢印。先が(x,tipY) */
+function arrow(x,topY,tipY,w,parent,color){
+  const g=el('g',{},parent);
+  const hl=Math.min(w*1.15,(tipY-topY)*.45), hw=w*2.1;
+  el('rect',{x:x-w/2,y:topY,width:w,height:tipY-topY-hl+1,fill:color||'var(--force)'},g);
+  el('path',{d:`M${x-hw/2},${tipY-hl} L${x+hw/2},${tipY-hl} L${x},${tipY} Z`,fill:color||'var(--force)'},g);
+  return g;
 }
-function showScreen(id){
-  var __cur = (document.querySelector('.screen.on') || {}).id;
-  if(!NAV_BACK && __cur && __cur !== id) NAV.push(__cur);
-  var __bb = document.getElementById('navBackBtn'); if(__bb) __bb.disabled = (id === 's-home');
+/* 向きつきの矢印：(x,y)に先、角度deg（0＝右向き）、長さL */
+function arrowAt(x,y,deg,L,w,parent,color){
+  const g=el('g',{transform:`translate(${x},${y}) rotate(${deg})`},parent);
+  const hl=w*1.3, hw=w*2.2;
+  el('rect',{x:-L,y:-w/2,width:L-hl+1,height:w,fill:color},g);
+  el('path',{d:`M${-hl},${-hw/2} L0,0 L${-hl},${hw/2} Z`,fill:color},g);
+  return g;
+}
+function addHint(box,html){const d=document.createElement('div');d.className='hint';d.innerHTML=html;$(box).appendChild(d);}
+function setOn(container,attr,val){document.querySelectorAll(`#${container} .tab`).forEach(b=>b.classList.toggle('on',b.dataset[attr]===String(val)));}
 
-  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id));
-  window.scrollTo({top:0,behavior:'smooth'});
-}
-function goHome(){ ensureAudio(); sfx('click'); showScreen('s-home'); renderHome(); }
-function openModal(id){ document.getElementById(id).classList.add('show'); }
-function closeModal(id){ document.getElementById(id).classList.remove('show'); }
-document.addEventListener('click', e=>{ if(e.target.classList.contains('modal')) e.target.classList.remove('show'); });
-document.addEventListener('keydown', e=>{
-  if(e.key==='Escape') document.querySelectorAll('.modal.show').forEach(m=>m.classList.remove('show'));
+/* ===== 効果音 ===== */
+let ac=null;
+function tone(f,d,t,v,dl){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t||'sine';o.frequency.value=f;const s=ac.currentTime+(dl||0);g.gain.setValueAtTime(v||.08,s);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+d);}catch(e){}}
+function sfx(n){if(n==='ok'){tone(660,.18);tone(880,.25,'sine',.08,.12);}else if(n==='ng'){tone(220,.22,'triangle',.07);}else if(n==='pon'){tone(330,.12,'sine',.07);}else tone(520,.1,'sine',.05);}
+
+/* ===== 画面切りかえ ===== */
+document.querySelectorAll('#mainTabs .tab').forEach(b=>b.onclick=()=>{
+  setOn('mainTabs','s',b.dataset.s);
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+b.dataset.s));
+  ({calc:()=>renderCalc(),sponge:()=>renderSponge(),atm:()=>renderAtm(),taiken:()=>renderTk()})[b.dataset.s]();
 });
-let toastT;
-function toast(msg){
-  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
-  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2000);
-}
-let AC=null, soundOn=true;
-try{ soundOn=localStorage.getItem(APP_KEY+'_sound')!=='off'; }catch(e){}
-function ensureAudio(){
-  if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
-  if(AC&&AC.state==='suspended') AC.resume();
-}
-function tone(f,d,t,v,dl){
-  if(!AC||!soundOn) return;
-  const t0=AC.currentTime+(dl||0), o=AC.createOscillator(), g=AC.createGain();
-  o.type=t||'sine'; o.frequency.value=f;
-  g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(v||.14,t0+.012);
-  g.gain.exponentialRampToValueAtTime(.0001,t0+d);
-  o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0+d+.02);
-}
-function sfx(n){
-  ensureAudio();
-  if(n==='click') tone(660,.07,'triangle',.09);
-  if(n==='ok'){ tone(784,.12,'sine',.14); tone(1047,.18,'sine',.12,.10); }
-  if(n==='ng') tone(196,.22,'sawtooth',.07);
-  if(n==='drop'){ tone(320,.16,'sine',.10); tone(220,.22,'sine',.08,.12); }
-  if(n==='clear'){ [523,659,784,1047].forEach((f,i)=>tone(f,.22,'sine',.13,i*.09)); }
-}
-function toggleSound(){
-  soundOn=!soundOn;
-  try{ localStorage.setItem(APP_KEY+'_sound', soundOn?'on':'off'); }catch(e){}
-  document.getElementById('soundBtn').textContent=soundOn?'🔊 音':'🔇 音';
-  if(soundOn){ ensureAudio(); sfx('click'); }
-}
-function loadProgress(){ try{ return JSON.parse(localStorage.getItem(APP_KEY+'_prog')||'{}'); }catch(e){ return {}; } }
-function saveProgress(p){ try{ localStorage.setItem(APP_KEY+'_prog', JSON.stringify(p)); }catch(e){} }
-function markDone(k){ const p=loadProgress(); p[k]=true; saveProgress(p); }
-function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function seeded(n,seed){let s=seed;return Array.from({length:n},()=>{s=(s*9301+49297)%233280;return s/233280;});}
 
-/* 数値のまるめ（表示用）。ムダな 0 を消す */
-function fmt(n, dig){
-  const v = Number(n.toFixed(dig===undefined?2:dig));
-  return String(v);
-}
-
-/* ═══════ ① しずみ方をくらべる ═══════ */
-/* 水を入れたペットボトルにはたらく重力。7.2N にしてあるのは、
-   4/16/36cm² のどれで割っても割り切れて、生徒の筆算と表示がぴったり合うため。
-   1.8 / 0.45 / 0.2 N/cm²（面積比 1:4:9 に対して、圧力比は 36:9:4 の反比例） */
-const FORCE = 7.2;
-const BOARDS = [                       /* 正方形の段ボール（1辺cm） */
-  {side:2, w:34, depth:'深い'}, {side:4, w:58, depth:'中くらい'}, {side:6, w:82, depth:'浅い'}
+/* ============================================================
+   1 求め方（新井さんのプリント「圧力の求め方と例題」）
+   ３つの段：何がわかっている？→何算？→式と答え
+   図：基準の板（１㎡）を離して並べ、力を「おもり」で配る・集める・切り分ける
+   ============================================================ */
+const FIRST={p:{kind:'p',F:200,A:5,p:40},f:{kind:'f',F:60,A:12,p:5},a:{kind:'a',F:36,A:4,p:9}};
+const EX=[
+  {t:'（１）',q:'２㎡の面に２０Ｎの力がはたらくときの圧力は？',F:20,A:2,prep:[]},
+  {t:'（２）',q:'０.５㎡の面に３Ｎの力がはたらくときの圧力は？',F:3,A:.5,frac:[1,.5],prep:[]},
+  {t:'（３）',q:'底面積３㎡、質量４５０ｇの物体が床におよぼす圧力は？',F:4.5,A:3,mass:'４５０ｇ',prep:[
+    {k:'F',q:'質量４５０ｇの物体にはたらく重力は何Ｎ？',hint:'質量１００ｇの物体にはたらく重力の大きさが約１Ｎ。',ans:4.5,u:'Ｎ'}]},
+  {t:'（４）',q:'底面が縦２ｍ横３ｍの長方形で、質量７２０ｇの物体が床におよぼす圧力は？',F:7.2,A:6,grid:[3,2],mass:'７２０ｇ',size:'縦２ｍ×横３ｍ',prep:[
+    {k:'A',q:'底面の面積は何㎡？',hint:'長方形の面積＝縦×横',ans:6,u:'㎡'},
+    {k:'F',q:'質量７２０ｇの物体にはたらく重力は何Ｎ？',hint:'質量１００ｇの物体にはたらく重力の大きさが約１Ｎ。',ans:7.2,u:'Ｎ'}]},
+  {t:'（５）',q:'底面が縦３０㎝横５０㎝の長方形で、質量３㎏の物体が床におよぼす圧力は？',F:30,A:.15,frac:[.5,.3],mass:'３㎏',size:'縦３０㎝×横５０㎝',prep:[
+    {k:'A',q:'底面の面積は何㎡？',hint:'３０㎝＝０.３ｍ、５０㎝＝０.５ｍ。面積＝縦×横',ans:.15,u:'㎡'},
+    {k:'F',q:'質量３㎏の物体にはたらく重力は何Ｎ？',hint:'３㎏＝３０００ｇ。質量１００ｇで約１Ｎ。',ans:30,u:'Ｎ'}]},
 ];
-let expPick=null, expDone=false;
-
-function areaCm2(b){ return b.side*b.side; }
-function pressureNcm2(b){ return FORCE/areaCm2(b); }           /* N/cm² */
-function pressurePa(b){ return pressureNcm2(b)*10000; }        /* 1cm²=0.0001m² → ×10000 */
-
-function startExp(){
-  ensureAudio(); sfx('click');
-  expPick=null; expDone=false;
-  document.getElementById('exp-h').textContent='予想しよう';
-  document.getElementById('exp-lead').innerHTML=
-    `3本とも同じペットボトル（重さ <b>${FORCE}N</b>）。ちがうのは下の段ボールの大きさだけ。<br>`+
-    '<b>いちばん深くしずむのはどれ？</b> 予想をえらんでからボタンを押そう。';
-  document.getElementById('exp-fb').innerHTML='';
-  document.getElementById('exp-table').innerHTML='';
-  document.getElementById('exp-run').disabled=true;
-  document.getElementById('exp-run').hidden=false;
-  document.getElementById('exp-again').hidden=true;
-  renderBench();
-  showScreen('s-exp');
+let kind='p', P=null, yen=false, exI=0, S=null;
+const U=()=>yen?'円':'Ｎ';
+const fmt=x=>Z(String(Math.round(x*1000)/1000));
+const near=(a,b)=>Math.abs(a-b)<1e-6;
+function cntOf(p,A){for(const d of (A>=8?[3,2,1]:[4,3,2,1])) if(p%d===0) return d; return 1;}
+function layout(A){
+  if(A<=6) return [A,1];
+  for(const r of [2,3]) if(A%r===0 && A/r<=5) return [A/r,r];
+  return [Math.ceil(A/2),2];
 }
-
-function renderBench(){
-  const bench=document.getElementById('bench');
-  bench.innerHTML='';
-  BOARDS.forEach((b,i)=>{
-    const d=document.createElement('div');
-    d.className='stand'+(expPick===i?' pick':'');
-    d.onclick=()=>pickStand(i);
-    d.innerHTML=`
-      <div class="cap">${b.side}cm × ${b.side}cm</div>
-      <div class="sub">面積 ${areaCm2(b)}cm²</div>
-      <div class="scene">
-        <div class="bottle" id="bot${i}"></div>
-        <div class="board" id="brd${i}" style="width:${b.w}px"></div>
-        <div class="sponge"><div class="dent" id="dent${i}" style="width:${b.w}px; left:calc(50% - ${b.w/2}px)"></div>
-          <div class="depth" id="dep${i}"></div></div>
-      </div>`;
-    bench.appendChild(d);
-  });
+function rnd(k){
+  const As=[2,3,4,5,6,8,9,10,12], ps=[3,4,5,6,8,10,12,15,20,25,40,50];
+  let A,p;
+  do{A=As[Math.floor(Math.random()*As.length)];p=ps[Math.floor(Math.random()*ps.length)];}while(P&&A===P.A&&p===P.p);
+  return {kind:k,A,p,F:A*p};
 }
-
-function pickStand(i){
-  if(expDone) return;
-  ensureAudio(); sfx('click');
-  expPick=i;
-  document.getElementById('exp-run').disabled=false;
-  renderBench();
-}
-
-function runExp(){
-  if(expPick===null) return;
-  expDone=true;
-  sfx('drop');
-  document.getElementById('exp-run').hidden=true;
-  document.querySelectorAll('.stand').forEach(s=>s.classList.remove('pick'));
-
-  /* しずみ深さは圧力に比例させる（表示用のスケール） */
-  const maxP=Math.max(...BOARDS.map(pressureNcm2));
-  BOARDS.forEach((b,i)=>{
-    const ratio=pressureNcm2(b)/maxP;
-    const px=Math.round(4+ratio*30);               /* 4〜34px 沈む */
-    document.getElementById('dent'+i).style.height=px+'px';
-    document.getElementById('bot'+i).style.transform=`translateY(${px}px)`;
-    document.getElementById('brd'+i).style.transform=`translateY(${px}px)`;
-    /* 深さは言葉で返す。スポンジのしずみは圧力にきれいに比例するわけではないので、
-       数値を出すとうそになる。教科書 p.173 の表1も深さのちがいを見くらべる形。 */
-    const dep=document.getElementById('dep'+i);
-    dep.textContent=b.depth;
-    setTimeout(()=>dep.classList.add('show'),700);
-  });
-
-  const correct=0;                                 /* 面積が最小＝2cm角が一番しずむ */
-  const ok=(expPick===correct);
-  setTimeout(()=>{
-    sfx(ok?'ok':'ng');
-    document.getElementById('exp-h').textContent='結果';
-    document.getElementById('exp-lead').innerHTML=
-      `3本とも重さは同じ <b>${FORCE}N</b>。ちがうのは、ふれ合う面積だけ。<br>`+
-      '下の表で、面積としずみ方と圧力を見くらべよう。';
-    document.getElementById('exp-fb').innerHTML=
-      `<div class="feedback ${ok?'ok':'ng'}"><b>${ok?'予想どおり！':'予想とちがったね。'}</b>
-       いちばん深くしずんだのは、いちばん<b>面積が小さい 2cm×2cm</b>。
-       ペットボトルの重さは3本とも同じ ${FORCE}N なのに、<b>同じ面積あたりにはたらく力</b>がちがうからだ。</div>`;
-    showExpTable();
-    markDone('exp');
-    document.getElementById('exp-again').hidden=false;
-  },950);
-}
-
-function showExpTable(){
-  let rows='';
-  BOARDS.forEach((b,i)=>{
-    const min=(i===0)?' class="hl"':'';
-    rows+=`<tr><td${min}>${b.side}×${b.side}</td><td${min}>${areaCm2(b)}</td><td>${FORCE}</td>
-      <td${min}>${b.depth}</td>
-      <td${min}>${fmt(pressureNcm2(b),3)}</td><td${min}>${fmt(pressurePa(b),0)}</td></tr>`;
-  });
-  const maxP=Math.max(...BOARDS.map(pressureNcm2));
-  let bars='';
-  BOARDS.forEach(b=>{
-    const h=Math.round(pressureNcm2(b)/maxP*110);
-    bars+=`<div class="bar" style="height:${h}px"><span>${fmt(pressureNcm2(b),3)}</span><em>${areaCm2(b)}cm²</em></div>`;
-  });
-  document.getElementById('exp-table').innerHTML=`
-    <table>
-      <tr><th>段ボール</th><th>面積<br>(cm²)</th><th>力<br>(N)</th><th>しずみ方</th><th>圧力<br>(N/cm²)</th><th>圧力<br>(Pa)</th></tr>
-      ${rows}
-    </table>
-    <div style="font-size:.8rem; color:var(--ink-soft); margin-top:8px">↓ 面積と圧力のかんけい（たてが圧力 N/cm²）</div>
-    <div class="chart">${bars}</div>
-    <div style="height:26px"></div>
-    <div class="feedback hint"><b>圧力</b>とは、ふれ合う面を垂直におす<b>単位面積あたりの力</b>のこと。
-      面積が半分になれば圧力は2倍、面積が9分の1になれば圧力は9倍になる。
-      単位は <b>Pa（パスカル）</b>で、1Pa＝1N/m²。</div>`;
-}
-
-/* ═══════ ② 圧力を計算する ═══════ */
-const CALCS=[
-  {q:'面積 <b>4cm²</b> の面を、<b>12N</b> の力で垂直におした。圧力は何 N/cm²？',
-   ans:3, unit:'N/cm²', hint:'12 ÷ 4 を計算する。',
-   why:'12N ÷ 4cm² ＝ 3N/cm²。1cm²あたり3Nでおしていることになる。'},
-  {q:'面積 <b>30cm²</b> の面を、<b>6N</b> の力で垂直におした。圧力は何 N/cm²？',
-   ans:0.2, unit:'N/cm²', hint:'6 ÷ 30。1より小さくなる。',
-   why:'6N ÷ 30cm² ＝ 0.2N/cm²。面積が広いほど、1cm²あたりの力は小さくなる。'},
-  {q:'いま出した <b>0.2N/cm²</b> を <b>Pa</b> に直すと何Pa？',
-   ans:2000, unit:'Pa', hint:'1m² ＝ 10000cm²。だから 1N/cm² ＝ 10000Pa。',
-   why:'0.2 × 10000 ＝ 2000Pa。Paは1m²あたりで考えた圧力なので、cm²から直すと1万倍になる。'},
-  {q:'面積 <b>0.25m²</b> の板を、<b>500N</b> の力で垂直におした。圧力は何Pa？',
-   ans:2000, unit:'Pa', hint:'面積がはじめから m² なら、そのまま割ればPaが出る。',
-   why:'500N ÷ 0.25m² ＝ 2000Pa。1Pa＝1N/m²だから、m²で割ればそのままPaになる。'},
-  {q:'体重 <b>500N</b> の人が、片足の面積 <b>250cm²</b> の長ぐつで<b>両足</b>で立った。圧力は何 N/cm²？',
-   ans:1, unit:'N/cm²', hint:'両足だから、ふれ合う面積は250cm²ではない。',
-   why:'両足で 250×2＝500cm²。500N ÷ 500cm² ＝ 1N/cm²（＝10000Pa）。片足立ちになると面積が半分で圧力は2倍だ。'},
-];
-let cIdx=0, cScore=0, cTried=false;
-
-function startCalc(){
-  ensureAudio(); sfx('click');
-  cIdx=0; cScore=0;
-  showScreen('s-calc'); renderCalc();
-}
-function renderCalc(){
-  const c=CALCS[cIdx];
-  cTried=false;
-  document.getElementById('calc-pgs').textContent=`${cIdx+1} / ${CALCS.length} 問目`;
-  document.getElementById('calc-q').innerHTML=c.q;
-  document.getElementById('calc-unit').textContent=c.unit;
-  const inp=document.getElementById('calc-in');
-  inp.value=''; inp.disabled=false;
-  document.getElementById('calc-ans').disabled=false;
-  document.getElementById('calc-fb').innerHTML='';
-  document.getElementById('calc-next').hidden=true;
-  inp.focus();
-}
-function hintCalc(){
-  ensureAudio(); sfx('click');
-  document.getElementById('calc-fb').innerHTML=
-    `<div class="feedback hint"><b>ヒント</b> ${CALCS[cIdx].hint}</div>`;
-}
-function checkCalc(){
-  const c=CALCS[cIdx];
-  const raw=document.getElementById('calc-in').value.trim().replace(/[^0-9.\-]/g,'');
-  if(raw===''){ toast('数を入れてね'); return; }
-  const v=parseFloat(raw);
-  if(isNaN(v)){ toast('数字で答えてね'); return; }
-  const ok=Math.abs(v-c.ans) < Math.max(0.001, Math.abs(c.ans)*0.001);
-  sfx(ok?'ok':'ng');
-  if(ok){
-    if(!cTried) cScore++;
-    document.getElementById('calc-in').disabled=true;
-    document.getElementById('calc-ans').disabled=true;
-    document.getElementById('calc-fb').innerHTML=
-      `<div class="feedback ok"><b>正解！</b> ${c.why}</div>`;
-    document.getElementById('calc-next').hidden=false;
+function newState(){
+  const s={step:0,item:0,msg:'',msgOk:false,solved:false,figDone:false,knownF:true,knownA:true,prev:{},opMsg:''};
+  if(P.ex){
+    const e=EX[exI]; s.knownF=!e.prep.some(x=>x.k==='F'); s.knownA=!e.prep.some(x=>x.k==='A');
   }else{
-    cTried=true;
-    document.getElementById('calc-fb').innerHTML=
-      `<div class="feedback ng"><b>ちがうみたい。</b> ${c.hint} もう一度どうぞ。</div>`;
+    s.split=false; s.merged=false;
+  }
+  s.steps=buildSteps();
+  return s;
+}
+
+/* ---------- 段のことば ---------- */
+function buildSteps(){
+  const u=U(), F=P.F, A=P.A, p=P.p, k=P.ex?'p':P.kind;
+  const one=yen?'板１枚':'１㎡＝１枚';
+  const O1=[[one,1],['板ぜんぶ',0]];
+  const TERM=yen?'「１枚あたり」':'圧力', AMT=yen?'金額':'力の大きさ';
+  const BOARD=yen?'板':'基準の板';
+  const st=[];
+  if(P.ex) EX[exI].prep.forEach(pr=>st.push({title:'じゅんび',type:'num',...pr}));
+  const ngAll=`「板ぜんぶ」の${AMT}は${k==='f'?'まだわからない':'もうわかっている'}よ。板１枚分で考えよう。`;
+  const ngN=`${u}は${AMT}の単位。${yen?'板の数':'面積は板の数'}で考えよう。`;
+  let s1;
+  if(k==='p') s1=[{pre:`${TERM}を求めるということは、「`,post:`の${AMT}」を求めるということ。`,opts:O1,ng:ngAll}];
+  else if(k==='f') s1=[
+    {pre:`${TERM}が分かっているということは、「`,post:`の${AMT}（${u}）」が分かっているということ。`,opts:O1,ng:ngAll},
+    {pre:`${yen?'板の枚数':'面積'}が分かっているということは、「${BOARD}が`,post:'あるか」が分かっているということ。',opts:[['何枚',1],['何'+u,0]],ng:ngN}];
+  else s1=[
+    {pre:`${TERM}が分かっているということは、「`,post:`の${AMT}（${u}）」が分かっているということ。`,opts:O1,ng:ngAll},
+    {pre:`${yen?'板の枚数':'面積'}を求めるということは、${Z(F)}${u}の中に「${BOARD}が`,post:'入っているか」を考えるということ。',opts:[['何枚',1],['何'+u,0]],ng:ngN}];
+  st.push({title:'① 何がわかっている？',type:'fill',items:s1,
+    after: yen?'':'<div class="bubble">Ｎ／㎡ は Ｎ／<b>１</b>㎡。<b>１</b>が隠れている！</div>'});
+  const FA=P.ex?fmt(A):Z(A), FF=P.ex?fmt(F):Z(F);
+  let s2, op, opHint;
+  if(k==='p'){ op='÷';
+    s2={pre:`今、${FA}枚分の板で${FF}${u}なので、１枚分の${AMT}を求めるときは`,post:'算をする。',opts:[['わり',1],['かけ',0]],
+        ng:`かけると${fmt(F*A)}${u}。板１枚分が、ぜんぶより大きくなる？`};
+    opHint=P.ex?'':`図の「${yen?'１枚ずつに分ける':'１㎡ずつに分ける'}」をおすと、${Z(F)}${u}の矢印が板１枚ずつに分かれるよ。`; }
+  else if(k==='f'){ op='×';
+    s2={pre:`１枚分が${Z(p)}${u}で、${BOARD}が${Z(A)}枚あるので`,post:'算をする。',opts:[['わり',0],['かけ',1]],
+        ng:`わると、板ぜんぶの${AMT}が、１枚分より小さくなる？`};
+    opHint='図の「全部あつめる」をおすと、１枚分の矢印が１本にあつまるよ。'; }
+  else { op='÷';
+    s2={pre:`${Z(F)}${u}の中に、${Z(p)}${u}の板が何枚入っているかを考えるので`,post:'算をする。',opts:[['わり',1],['かけ',0]],
+        ng:`かけると${Z(F*p)}。板がそんなに何枚もいる？`};
+    opHint=`図の「${Z(p)}${u}ずつに分ける」をおすと、矢印が${Z(p)}${u}ずつに分かれて、板がならぶよ。`; }
+  st.push({title:'② 何算？',type:'fill',items:[s2],after:opHint?`<p class="note">図で確かめよう。${opHint}</p>`:''});
+  const UN=yen?{p:'円',f:'円',a:'枚'}:{p:'Ｎ/㎡',f:'Ｎ',a:'㎡'};
+  const pairs = k==='p'?[[F,A]] : k==='f'?[[p,A],[A,p]] : [[F,p]];
+  const ans = k==='p'?p : k==='f'?F : A;
+  st.push({title:'③ 式と答え',type:'calc',op,pairs,ans,unit:UN[k]});
+  return st;
+}
+
+/* ---------- 段の表示 ---------- */
+/* 文は「、」「。」「」」のあと・「「」の前で区切り、かたまりごとに折り返す（言葉の途中で改行しない） */
+function chunks(t){ return t.replace(/([、。」])/g,'$1 ').replace(/「/g,' 「').split(' ').filter(x=>x); }
+const wrapPh=c=>`<span class="ph">${c}</span>`;
+// 問いの文の最後の６字は切り離さない（「何Ｎ？」だけが次の行に落ちないように）
+const wrapLast=c=>c.length>8?wrapPh(c.slice(0,-6))+wrapPh(c.slice(-6)):wrapPh(c);
+const phAll=a=>a.map((c,i)=>i===a.length-1?wrapLast(c):wrapPh(c)).join('');
+function sentHTML(pre,blank,post){
+  const a=chunks(pre), b=chunks(post);
+  let g=blank;
+  if(a.length&&a[a.length-1].startsWith('「')) g=a.pop()+g;
+  if(b.length) g=g+b.shift();
+  return a.map(wrapPh).join('')+wrapPh(g)+b.map(wrapPh).join('');
+}
+function renderSteps(){
+  const box=$('steps'); box.innerHTML='';
+  S.steps.forEach((st,si)=>{
+    if(si>S.step) return;
+    const cur=si===S.step && !S.solved;
+    const d=document.createElement('div'); d.className='step'+(cur?'':' done');
+    d.innerHTML=`<div class="stitle">${st.title}</div>`;
+    if(st.type==='fill'){
+      st.items.forEach((it,ii)=>{
+        if(si===S.step && ii>S.item) return;
+        const filled=si<S.step||ii<S.item||S.solved;
+        const pp=document.createElement('p'); pp.className='sent';
+        pp.innerHTML=sentHTML(it.pre,`<span class="blank${filled?' fill':''}">${filled?it.opts.find(o=>o[1])[0]:'　'}</span>`,it.post);
+        d.appendChild(pp);
+        if(!filled){
+          const ch=document.createElement('div'); ch.className='opts';
+          it.opts.forEach(o=>{const b=document.createElement('button');b.className='opt';b.textContent=o[0];
+            b.onclick=()=>{ if(o[1]){ sfx('pon'); S.msg=''; S.item++; if(S.item>=st.items.length){S.step++;S.item=0;} renderSteps(); }
+              else { b.classList.add('ngpick'); sfx('ng'); setMsg(it.ng,false); } };
+            ch.appendChild(b);});
+          d.appendChild(ch);
+        }
+      });
+      if(si<S.step && st.after) d.insertAdjacentHTML('beforeend',st.after);
+    }
+    else if(st.type==='num'){
+      d.insertAdjacentHTML('beforeend',`<p class="sent">${phAll(chunks(st.q))}</p>`);
+      if(si<S.step){ d.insertAdjacentHTML('beforeend',`<p class="sent"><span class="blank fill">${fmt(st.ans)}${st.u}</span></p>`); }
+      else{
+        const r=document.createElement('div'); r.className='ansrow';
+        r.innerHTML=`<input inputmode="decimal" autocomplete="off" aria-label="答え"><span class="unit">${st.u}</span><button class="go">たしかめる</button><button class="sub">ヒント</button>`;
+        const inp=r.querySelector('input');
+        const ok=()=>{const v=parseFloat(H(inp.value)); if(isNaN(v)){setMsg('数を入れてね',false);return;}
+          if(near(v,st.ans)){ sfx('pon'); S.msg=''; if(st.k==='F')S.knownF=true; else S.knownA=true; S.step++; renderSteps(); renderCalc(); }
+          else { sfx('ng'); setMsg('まだちがうよ。'+(S.hintShown?'':'ヒントを見てみよう。'),false); } };
+        r.querySelector('.go').onclick=ok; inp.addEventListener('keydown',e=>{if(e.key==='Enter')ok();});
+        r.querySelector('.sub').onclick=()=>{S.hintShown=true; if(!d.querySelector('.hint')) d.insertAdjacentHTML('beforeend',`<div class="hint">${st.hint}</div>`);};
+        d.appendChild(r);
+      }
+    }
+    else if(st.type==='calc'){
+      const r=document.createElement('div'); r.className='ansrow';
+      r.innerHTML=`<input aria-label="式の左の数" inputmode="decimal" autocomplete="off"><span class="op">${st.op}</span><input aria-label="式の右の数" inputmode="decimal" autocomplete="off"><span class="op">＝</span><input aria-label="答え" inputmode="decimal" autocomplete="off"><span class="unit">${st.unit}</span>`;
+      const ins=[...r.querySelectorAll('input')];
+      d.appendChild(r);
+      if(S.solved){ const pr=st.pairs[0]; ins[0].value=fmt(pr[0]); ins[1].value=fmt(pr[1]); ins[2].value=fmt(st.ans); ins.forEach(i=>i.disabled=true); }
+      else{
+        const b=document.createElement('button'); b.className='go'; b.textContent='たしかめる'; b.style.alignSelf='flex-start';
+        const ok=()=>{
+          const v=ins.map(i=>parseFloat(H(i.value)));
+          if(v.some(isNaN)){ setMsg('３つの□に数を入れてね',false); return; }
+          const shiki=st.pairs.some(pr=>near(v[0],pr[0])&&near(v[1],pr[1]));
+          const kotae=near(v[2],st.ans);
+          if(shiki&&kotae) return solve();
+          sfx('ng');
+          if(kotae) setMsg('答えは合っているよ。式の数を、もう一度見てみよう。',false);
+          else if(shiki) setMsg('式は合っているよ。計算をもう一度。',false);
+          else setMsg('まだちがうよ。①と②で選んだ言葉と、図を見てみよう。',false);
+        };
+        b.onclick=ok; ins[2].addEventListener('keydown',e=>{if(e.key==='Enter')ok();});
+        d.appendChild(b);
+      }
+    }
+    if(cur||(S.solved&&si===S.steps.length-1)){
+      const fb=document.createElement('div'); fb.className='fb'+(S.msg?(S.msgOk?' ok':' ng'):''); fb.id='fb'; fb.textContent=S.msg; d.appendChild(fb);
+    }
+    box.appendChild(d);
+  });
+  if(S.solved){ const s=document.createElement('div'); s.className='sum'; s.innerHTML=sumText(); box.appendChild(s); }
+}
+function setMsg(t,ok){ S.msg=t; S.msgOk=ok; const fb=$('fb'); if(fb){fb.textContent=t;fb.className='fb '+(ok?'ok':'ng');} }
+function sumText(){
+  const k=P.ex?'p':P.kind;
+  if(yen) return {p:`<span class="big">１枚あたり${Z(P.p)}円</span><br>Ｎにもどすと　${Z(P.p)}Ｎ/㎡ ＝ ${Z(P.p)}Ｐａ`,
+                  f:`<span class="big">${Z(P.F)}円</span><br>Ｎにもどすと　${Z(P.F)}Ｎ`,
+                  a:`<span class="big">${Z(P.A)}枚</span><br>Ｎにもどすと　${Z(P.A)}㎡`}[k];
+  return {p:`<span class="big">${fmt(P.p)}Ｎ/㎡ ＝ ${fmt(P.p)}Ｐａ</span><br>圧力 ＝ 力 ÷ 面積`,
+          f:`<span class="big">${Z(P.F)}Ｎ</span><br>力 ＝ 圧力 × 面積`,
+          a:`<span class="big">${Z(P.A)}㎡</span><br>面積 ＝ 力 ÷ 圧力`}[k];
+}
+function solve(){
+  S.solved=true; S.msg='正解！'; S.msgOk=true; sfx('ok');
+  if(!P.ex){ // 図も最後まで進める
+    if(P.kind==='f') S.merged=true; else S.split=true;
+  }
+  renderSteps(); renderCalc();
+  try{const pr=JSON.parse(localStorage.getItem(APP_KEY+'_prog')||'{}');const key=P.ex?'ex'+exI:kind;pr[key]=(pr[key]||0)+1;localStorage.setItem(APP_KEY+'_prog',JSON.stringify(pr));}catch(e){}
+}
+
+/* ---------- 図の形（矢印。はじめは１枚の板にのっている → ボタンで分ける） ---------- */
+function geoFor(gap){
+  let c,r; const e=P.ex?EX[exI]:null;
+  if(e&&e.frac){c=1;r=1;} else if(e&&e.grid){[c,r]=e.grid;} else [c,r]=layout(P.A);
+  const Ux=Math.min(e&&e.frac?150:108, 560/(c+(c-1)*.32+.36*(r*1.32-.32)));
+  const sx=Ux*.36, sy=Ux*.42, th=Math.max(9,Ux*.15);
+  const W=Ux*(c+(c-1)*gap)+sx*(r*(1+gap)-gap);
+  const ox=(640-W)/2, oy=452-th;
+  const Pt=(u,v)=>[ox+u*Ux+v*sx, oy-v*sy];
+  const tile=t=>{const col=t%c,row=Math.floor(t/c);return {u0:col*(1+gap),v0:row*(1+gap),row,col};};
+  const LG={Pt:(u,v)=>[u*Ux+v*sx,-v*sy],th};   // 板１枚を原点にかく用
+  return {c,r,gap,Ux,sx,sy,th,Pt,tile,LG,cx:Pt((c+(c-1)*gap)/2,(r+(r-1)*gap)/2)};
+}
+const pl=a=>a.map(p=>p.join(',')).join(' ');
+const rAF2=f=>requestAnimationFrame(()=>requestAnimationFrame(f));
+function drawSlab(G,u0,v0,fu,fv,parent,num){
+  const a=G.Pt(u0,v0), b=G.Pt(u0+fu,v0), c=G.Pt(u0+fu,v0+fv), d=G.Pt(u0,v0+fv), th=G.th;
+  el('polygon',{points:pl([a,b,[b[0],b[1]+th],[a[0],a[1]+th]]),fill:'var(--wood-d)'},parent);
+  el('polygon',{points:pl([b,c,[c[0],c[1]+th],[b[0],b[1]+th]]),fill:'var(--wood-dd)'},parent);
+  el('polygon',{points:pl([a,b,c,d]),fill:'var(--wood)'},parent);
+  el('polygon',{points:pl([d,c,G.Pt(u0+fu,v0+fv*.86),G.Pt(u0,v0+fv*.86)]),fill:'var(--wood-l)'},parent);
+  if(num) txt((a[0]+b[0])/2,a[1]+th*.78,num,'wt',Math.min(15,th*.85),'middle',parent);
+}
+function placeAt(g,key,x,y,op,dl){
+  const pv=S.prev[key], to=`translate(${x}px,${y}px)`;
+  if(pv&&(pv[0]!==x||pv[1]!==y||pv[2]!==op)){
+    g.style.transition='none'; g.style.transform=`translate(${pv[0]}px,${pv[1]}px)`; g.style.opacity=pv[2];
+    rAF2(()=>{g.style.transition='';if(dl)g.style.transitionDelay=dl+'s';g.style.transform=to;g.style.opacity=op;});
+  }else{ g.style.transition='none'; g.style.transform=to; g.style.opacity=op; rAF2(()=>{g.style.transition='';}); }
+  S.prev[key]=[x,y,op];
+}
+const isOpen=()=>P.kind==='f'?!S.merged:S.split;   // 板が１枚ずつに分かれているか
+function renderCalc(){
+  cur=$('svg'); cur.innerHTML='';
+  if(P.ex) return renderExFig();
+  const u=U(), open=isOpen();
+  const Gs=geoFor(.32), Gj=geoFor(0), G=open?Gs:Gj;
+  const nT=P.A, showTiles=P.kind!=='a'||open;
+  // 動きの順番：分けるとき＝板が分かれてから矢印が分かれる／もどすとき＝矢印があつまってから板がくっつく
+  const was=S.wasOpen; S.wasOpen=open;
+  const opening=was===false&&open, closing=was===true&&!open;
+  const dTile=closing?.8:0, dArrow=opening?.8:0, dCall=opening?1.5:0;
+  S.justOpened=opening;   // 分け終わったところで「何算？」を出す
+  // 床
+  const f0=Gs.Pt(-.25,-.15), f1=Gs.Pt(Gs.c*1.32-.32+.25,-.15), f2=Gs.Pt(Gs.c*1.32-.32+.25,Gs.r*1.32-.32+.15), f3=Gs.Pt(-.25,Gs.r*1.32-.32+.15);
+  if(P.kind==='a'&&!open) el('polygon',{points:pl([[24,458],[596,458],[628,372],[64,372]]),fill:'var(--floor)'}); // 答えの広さが床でばれないように
+  else el('polygon',{points:pl([[f0[0],f0[1]+Gs.th+4],[f1[0],f1[1]+Gs.th+4],f2,f3]),fill:'var(--floor)'});
+  // 板（奥の列から）
+  const order=[]; for(let row=G.r-1;row>=0;row--) for(let col=0;col<G.c;col++){const t=row*G.c+col; if(t<nT) order.push(t);}
+  order.forEach(t=>{
+    const T=G.tile(t), g=el('g',{class:'move'});
+    drawSlab(Gs.LG,0,0,1,1,g,open?Z(t+1):'');
+    if(open&&!yen){ const q=Gs.LG.Pt(.1,.12); txt(q[0],q[1],'１㎡','lbl',Math.round(Math.min(16,Gs.Ux*.2)),'start',g); }  // 板１枚＝１㎡
+    const p=G.Pt(T.u0,T.v0); placeAt(g,'t'+t,p[0],p[1],showTiles?1:0,dTile);
+  });
+  // 大きな矢印（１本）
+  const bx=Gj.cx[0], tip=Gj.cx[1]-6, top=Math.min(110,tip-150);
+  const big=el('g',{class:'move'});
+  arrow(0,top-tip,0,38,big);
+  const bigVal=(P.kind==='f'&&!S.solved)?'？'+u:Z(P.F)+u;
+  txt(34,(top-tip)+44,bigVal,'flbl',32,'start',big);
+  placeAt(big,'big',bx,tip,open?.16:1,dArrow);   // 分けたあとも、元の矢印をうっすら残す
+  // １枚ずつの矢印（奥から）
+  const AL=Math.min(78,Gs.sy*1.7+14), small=Gs.c*Gs.r>6;
+  const val=(P.kind==='p'&&!S.solved)?'？'+u:Z(P.p)+u;
+  order.forEach(t=>{
+    const T=Gs.tile(t), c=Gs.Pt(T.u0+.5,T.v0+.5), g=el('g',{class:'move'});
+    arrow(0,-AL,-4,small?8:10,g);
+    txt(0,-AL-8,val,'flbl',small?14:18,'middle',g);
+    if(open) placeAt(g,'a'+t,c[0],c[1],1,dArrow);
+    else placeAt(g,'a'+t,bx,tip-AL*.3,0);
+  });
+  // 「圧力＝これ」：板１枚分の矢印を指す（板が分かれているときだけ出る）
+  { const T=Gs.tile(0), c=Gs.Pt(T.u0+.5,T.v0+.5), lx=c[0], ly=c[1]-AL-8-(small?16:20);
+    const g=el('g',{class:'move'});
+    el('line',{x1:lx,y1:104,x2:lx,y2:ly-6,stroke:'var(--ink)','stroke-width':2.5},g);
+    el('circle',{cx:lx,cy:ly-6,r:4,fill:'var(--ink)'},g);
+    const say1=yen?'１枚あたり＝板１枚分の金額（円）':'圧力＝１㎡あたりの力の大きさ（Ｎ）';
+    const say2=P.kind==='p'?'これを求めるということ':'これがわかっている';
+    const sx0=Math.max(16,lx-24);
+    txt(sx0,70,say1,'lbl',19,'start',g);
+    txt(sx0,96,say2,'lbl',19,'start',g);
+    placeAt(g,'call',0,0,open?1:0,dCall); }
+  // 今の様子（左上）
+  const F=Z(P.F),A=Z(P.A),p=Z(P.p);
+  const L1=yen?{p:`板${A}枚に　${F}円`,f:`板${A}枚。１枚に${p}円ずつ`,a:`ぜんぶで${F}円。１枚あたり${p}円`}[P.kind]
+              :{p:`${A}㎡の板に　${F}Ｎの力`,f:`${A}㎡の板。１㎡に${p}Ｎずつ`,a:`${F}Ｎの力。１㎡あたり${p}Ｎ`}[P.kind];
+  txt(16,34,L1,'lbl',21,'start');
+  const areaLbl = P.kind==='a' ? (open?`板　${A}枚`+(yen?'':`（${A}㎡）`):`板　？枚`) : `板　${A}枚`+(yen?'':`（${A}㎡）`);
+  txt(16,474,areaLbl,'lbl',19,'start');
+  renderOps();
+}
+function drawSample(val){
+  const g=el('g',{transform:'translate(518,92) scale(1.15)'});
+  const G={Pt:(u,v)=>[u*62+v*22, -v*26+40],th:9};
+  txt(42,-46,'基準の板','lbl',15,'middle',g);
+  drawSlab(G,0,0,1,1,g);
+  arrow(42,-34,24,8,g);
+  txt(42,74,yen?'１枚':'１㎡','lbl',16,'middle',g);
+  txt(42,96,val,'flbl',20,'middle',g);
+}
+function renderExFig(){
+  const e=EX[exI], u='Ｎ', G=geoFor(.32);
+  const f0=G.Pt(-.25,-.15), f1=G.Pt(G.c*1.32-.32+.25,-.15), f2=G.Pt(G.c*1.32-.32+.25,G.r*1.32-.32+.15), f3=G.Pt(-.25,G.r*1.32-.32+.15);
+  el('polygon',{points:pl([[f0[0],f0[1]+G.th+4],[f1[0],f1[1]+G.th+4],f2,f3]),fill:'var(--floor)'});
+  let tip;
+  if(e.frac){
+    const [fu,fv]=e.frac;
+    const a=G.Pt(0,0),b=G.Pt(1,0),c=G.Pt(1,1),d=G.Pt(0,1);
+    el('polygon',{points:pl([a,b,c,d]),fill:'var(--ghost)'});
+    txt((c[0]+d[0])/2,d[1]-10,'１㎡（基準の板１枚）','lbl',16);
+    drawSlab(G,0,0,fu,fv,cur);
+    const m=G.Pt(fu/2,0);
+    txt(m[0],m[1]+G.th+24,S.knownA?fmt(P.A)+'㎡':e.size,'lbl',18);
+    tip=G.Pt(fu/2,fv/2);
+  }else{
+    for(let row=G.r-1;row>=0;row--) for(let col=0;col<G.c;col++){const t=row*G.c+col; if(t>=P.A) continue; const T=G.tile(t); drawSlab(G,T.u0,T.v0,1,1,cur,Z(t+1));}
+    txt(16,474,S.knownA?`面積　${Z(P.A)}㎡＝板${Z(P.A)}枚`:`底面　${e.size}`,'lbl',19,'start');
+    tip=G.cx;
+  }
+  arrow(tip[0],Math.min(110,tip[1]-150),tip[1]-6,38);
+  txt(tip[0]+34,Math.min(110,tip[1]-150)+44,S.knownF?fmt(P.F)+u:'？'+u,'flbl',30,'start');
+  txt(16,34,S.knownF?`力　${fmt(P.F)}${u}`:`質量　${e.mass}`,'lbl',21,'start');
+  $('calcOps').innerHTML='';
+}
+function renderOps(){
+  const o=$('calcOps'); o.innerHTML='';
+  const add=(t,cls,fn)=>{const b=document.createElement('button');b.className=cls;b.textContent=t;b.onclick=fn;o.appendChild(b);return b;};
+  const u=U(), open=isOpen();
+  const go={p:yen?'１枚ずつに分ける':'１㎡ずつに分ける',f:'全部あつめる',a:`${Z(P.p)}${u}ずつに分ける`}[P.kind];
+  add(open===(P.kind!=='f')?'もとにもどす':go, open===(P.kind!=='f')?'sub':'go',()=>{
+    if(P.kind==='f') S.merged=!S.merged; else S.split=!S.split; sfx('pon'); renderCalc(); });
+  const m=document.createElement('span'); m.className='msg';
+  const done=open===(P.kind!=='f');
+  m.textContent=done?{p:`${Z(P.A)}枚に分かれた。１枚分の矢印は何${u}？`,f:`${Z(P.A)}枚分の矢印を、１本にあつめた。`,a:`${Z(P.p)}${u}ずつに分けたら、板は何枚？`}[P.kind]:'';
+  o.appendChild(m);
+  // 図を動かし終わったら、その場で「何算？」をきく。わからなければ円と枚で考えなおす
+  if(done){
+    const i2=S.steps.findIndex(s=>s.title==='② 何算？'), s2=S.steps[i2].items[0];
+    const okW=s2.opts.find(x=>x[1])[0];
+    const q=document.createElement('div'); q.className='figask'+(S.justOpened?' late':'');
+    if(S.solved||S.figOk||S.step>i2){ q.innerHTML=`<span class="msg">何算？　→　${okW}算</span>`; }
+    else{
+      q.insertAdjacentHTML('beforeend','<span class="msg">何算？</span>');
+      const nm=document.createElement('span'); nm.className='msg ngm';
+      s2.opts.forEach(([w,ok])=>{ const b=document.createElement('button'); b.className='opt'; b.textContent=w+'算';
+        b.onclick=()=>{ if(ok){ sfx('pon'); S.figOk=true; S.justOpened=false; if(S.step===i2){S.step++;S.item=0;S.msg='';} renderSteps(); renderOps(); }
+          else { b.classList.add('ngpick'); sfx('ng'); nm.textContent=s2.ng; } };
+        q.appendChild(b); });
+      if(!yen){ const b=document.createElement('button'); b.className='opt'; b.textContent='わからない'; b.onclick=toYen; q.appendChild(b); }
+      q.appendChild(nm);
+    }
+    o.appendChild(q);
   }
 }
-function nextCalc(){
-  cIdx++;
-  if(cIdx<CALCS.length){ sfx('click'); renderCalc(); return; }
-  sfx('clear');
-  if(cScore>=CALCS.length-1) markDone('calc');
-  finish('圧力の計算', cScore, CALCS.length,
-    cScore===CALCS.length ? '単位の直しかたまで完ぺき。'
-    : '面積の単位（cm²かm²か）だけ、もう一度見直そう。', startCalc);
+/* 「わからない」→ 同じ数のまま、円と枚の話にかえる（図と段の進みぐあいはそのまま） */
+function toYen(){
+  const keep={step:S.step,item:S.item,split:S.split,merged:S.merged,prev:S.prev,wasOpen:S.wasOpen};
+  yen=true; setOn('unitTabs','u','yen'); sfx('pon');
+  S=newState(); Object.assign(S,keep);
+  $('q').textContent=qText(); renderSteps(); renderCalc();
 }
 
-/* ═══════ ③ 道具のひみつ ═══════ */
-const CASES=[
-  {t:'スキー板',
-   q:'体重 <b>500N</b> の人が雪の上に立つ。長ぐつ（両足で 500cm²）と、スキー板（両足で 5000cm²）。<br><b>雪にしずみにくいのはどっち？</b>',
-   a:['長ぐつ','スキー板'], correct:1,
-   why:'長ぐつ 500N÷500cm²＝<b>1N/cm²</b>、スキー板 500N÷5000cm²＝<b>0.1N/cm²</b>。'+
-        'スキー板は接する面積を大きくして圧力を小さくし、しずみこまないようにした道具だ（教科書 p.172 図2）。'},
-  {t:'画びょう',
-   q:'画びょうを <b>10N</b> の力でおす。指がふれる頭の面積は <b>1cm²</b>、かべにささる針先は <b>0.01cm²</b>。<br><b>針先の圧力は、頭の何倍？</b>',
-   a:['10倍','100倍'], correct:1,
-   why:'頭 10N÷1cm²＝10N/cm²、針先 10N÷0.01cm²＝1000N/cm²。<b>100倍</b>だ。'+
-        '先端の面積を小さくして圧力を大きくし、穴をあけやすくしている（教科書 p.172 図3）。'},
-  {t:'鉛筆',
-   q:'鉛筆の両はしを同じ力でおさえる。<b>指が痛いのはどっち？</b>',
-   a:['とがった芯の側','平らな後ろの側'], correct:0,
-   why:'力の大きさは同じでも、芯の先はふれ合う面積がとても小さい。'+
-        'だから同じ面積あたりにはたらく力＝圧力が大きくなり、強く感じる（教科書 p.172 図1）。'},
-  {t:'ゾウとハイヒール',
-   q:'ゾウ（体重 40000N・足4本で 2400cm²）と、ハイヒールの人（体重 500N・かかと 1cm² に体重が集中）。<br><b>ゆかにかかる圧力が大きいのはどっち？</b>',
-   a:['ゾウ','ハイヒール'], correct:1,
-   why:'ゾウ 40000N÷2400cm²≒<b>17N/cm²</b>、ハイヒール 500N÷1cm²＝<b>500N/cm²</b>。'+
-        '体重が80倍ちがっても、面積が小さければ圧力は逆転する。力だけ見ていては見あやまる。'},
-];
-let kIdx=0, kScore=0;
-
-function startCase(){
-  ensureAudio(); sfx('click');
-  kIdx=0; kScore=0;
-  showScreen('s-case'); renderCase();
+/* ---------- 問題の読みこみ ---------- */
+function loadCalc(k,first){
+  kind=k;
+  if(k==='ex'){ const e=EX[exI]; P={ex:true,kind:'p',F:e.F,A:e.A,p:e.F/e.A}; }
+  else P=first?{...FIRST[k]}:rnd(k);
+  if(k==='ex') yen=false;
+  setOn('calcTabs','k',k);
+  $('exTabs').style.display=k==='ex'?'':'none';
+  $('unitRow').style.display=k==='ex'?'none':'';
+  $('nextBtn').textContent=k==='ex'?'つぎの例題':'べつの数で';
+  setOn('exTabs','v',exI);
+  S=newState();
+  $('q').textContent=qText();
+  renderSteps(); renderCalc();
 }
-function renderCase(){
-  const c=CASES[kIdx];
-  document.getElementById('case-pgs').textContent=`${kIdx+1} / ${CASES.length}　${c.t}`;
-  document.getElementById('case-q').innerHTML=c.q;
-  document.getElementById('case-fb').innerHTML='';
-  document.getElementById('case-next').hidden=true;
-  const box=document.getElementById('case-choices');
-  box.innerHTML='';
-  c.a.forEach((label,i)=>{
-    const b=document.createElement('button');
-    b.textContent=label;
-    b.onclick=()=>answerCase(i);
-    box.appendChild(b);
-  });
+function qText(){
+  if(P.ex) return EX[exI].q;
+  const F=Z(P.F),A=Z(P.A),p=Z(P.p);
+  if(yen) return {p:`${F}円を、板${A}枚で同じだけ分ける。１枚あたり何円？`,f:`板１枚あたり${p}円。板が${A}枚あると、全部で何円？`,a:`全部で${F}円。板１枚あたり${p}円。板は何枚？`}[P.kind];
+  return {p:`${A}㎡の板に、${F}Ｎの力がはたらいている。圧力は何Ｎ/㎡？`,f:`１㎡あたり${p}Ｎの圧力が、${A}㎡の板にはたらいている。板全体にはたらく力は何Ｎ？`,a:`${F}Ｎの力がはたらき、圧力は１㎡あたり${p}Ｎ。板の面積は何㎡？`}[P.kind];
 }
-function answerCase(i){
-  const c=CASES[kIdx];
-  const ok=(i===c.correct);
-  if(ok) kScore++;
-  sfx(ok?'ok':'ng');
-  document.querySelectorAll('#case-choices button').forEach((b,j)=>{
-    b.disabled=true;
-    if(j===i) b.classList.add('chosen');          /* 自分が選んだほう */
-    if(j===c.correct) b.classList.add('correct'); /* 正しいほう */
-  });
-  document.getElementById('case-fb').innerHTML=
-    `<div class="feedback ${ok?'ok':'ng'}"><b>${ok?'そのとおり。':'おしい。'}</b> ${c.why}</div>`;
-  document.getElementById('case-next').hidden=false;
-}
-function nextCase(){
-  kIdx++;
-  if(kIdx<CASES.length){ sfx('click'); renderCase(); return; }
-  sfx('clear');
-  if(kScore>=CASES.length-1) markDone('case');
-  finish('道具のひみつ', kScore, CASES.length,
-    kScore===CASES.length ? '力だけでなく、面積まで見られるようになった。'
-    : 'まちがえた場面をもう一度読み直してみよう。', startCase);
-}
-
-/* ═══════ 結果画面（共通） ═══════ */
-function finish(title, score, total, msg, retry){
-  document.getElementById('res-h').textContent=title;
-  document.getElementById('res-score').textContent=`${score} / ${total}`;
-  document.getElementById('res-msg').textContent=msg;
-  document.getElementById('res-retry').onclick=retry;
-  showScreen('s-result');
-}
-
-/* ═══════ ホーム描画 ═══════ */
-function renderHome(){
-  const p=loadProgress();
-  document.getElementById('done-exp').textContent = p.exp?'✓ やった':'';
-  document.getElementById('done-calc').textContent = p.calc?'✓ できた':'';
-  document.getElementById('done-case').textContent = p.case?'✓ できた':'';
-  const n=['exp','calc','case'].filter(k=>p[k]).length;
-  const badge=document.getElementById('badge');
-  badge.hidden = n===0;
-  badge.textContent = `できた ${n} / 3`;
-}
-
-/* Enterでこたえあわせ */
-document.getElementById('calc-in').addEventListener('keydown', e=>{
-  if(e.key==='Enter' && !document.getElementById('calc-ans').disabled) checkCalc();
+EX.forEach((e,i)=>{const b=document.createElement('button');b.className='tab sm';b.dataset.v=i;b.textContent=e.t;b.onclick=()=>{exI=i;loadCalc('ex');};$('exTabs').appendChild(b);});
+document.querySelectorAll('#calcTabs .tab').forEach(b=>b.onclick=()=>loadCalc(b.dataset.k,true));
+$('nextBtn').onclick=()=>{ if(kind==='ex'){exI=(exI+1)%EX.length;loadCalc('ex');} else loadCalc(kind,false); };
+document.querySelectorAll('#unitTabs .tab').forEach(b=>b.onclick=()=>{
+  yen=b.dataset.u==='yen'; setOn('unitTabs','u',b.dataset.u);
+  const keep={...P}; P=keep; S=newState(); // 同じ数のまま、言葉だけかえる
+  $('q').textContent=qText(); renderSteps(); renderCalc();
 });
+/* ============================================================
+   2 しずみ方（教科書p.172 調べよう：ペットボトル・段ボール・スポンジ）
+   ============================================================ */
+const SIDES=[2,4,6], FORCES=[{N:3,ml:300},{N:6,ml:600}];
+let sp={side:4,F:6,depth:0,put:false,rec:[],asked:false,answered:false};
+const spP=()=>sp.F/(sp.side*sp.side);          // N/cm²（１㎠の板１枚あたり）
+SIDES.forEach(s=>{const b=document.createElement('button');b.className='tab sm';b.dataset.v=s;b.textContent=Z(s)+'ｃｍ';b.onclick=()=>{sp.side=s;sp.put=false;setOn('spSide','v',s);renderSponge();};$('spSide').appendChild(b);});
+FORCES.forEach(f=>{const b=document.createElement('button');b.className='tab sm';b.dataset.v=f.N;b.textContent=Z(f.ml)+'ｍＬ（'+Z(f.N)+'Ｎ）';b.onclick=()=>{sp.F=f.N;sp.put=false;setOn('spForce','v',f.N);renderSponge();};$('spForce').appendChild(b);});
+setOn('spSide','v',4); setOn('spForce','v',6);
+$('spPut').onclick=()=>{
+  sp.put=true; sfx('pon'); renderSponge(true);
+  const k=sp.side+'-'+sp.F;
+  if(!sp.rec.find(r=>r.k===k)) sp.rec.push({k,A:sp.side*sp.side,F:sp.F,p:spP()});
+  drawRec();
+  if(sp.rec.length>=3 && !sp.asked){ sp.asked=true; askSponge(); }
+};
+function fmtP(p){const v=Math.round(p*100)/100; return (Math.abs(v-p)<1e-9?'':'約')+Z(String(v))+'Ｎ';}
+function drawRec(){
+  const tb=$('spRec').querySelector('tbody'); tb.innerHTML='';
+  sp.rec.slice().sort((a,b)=>a.p-b.p).forEach(r=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${Z(r.A)}㎠（${Z(r.A)}枚）</td><td>${Z(r.F)}Ｎ</td><td class="bar"><span class="dbar" style="width:${Math.round(depthOf(r.p)*1.2)}px"></span></td>`+(sp.answered?`<td>${fmtP(r.p)}</td>`:'');
+    tb.appendChild(tr);
+  });
+}
+function askSponge(){
+  const box=$('spAsk'); box.innerHTML='<p class="q" style="font-size:17px">しずみ方の大きい順は、何の大きい順と同じ？</p>';
+  const ch=document.createElement('div'); ch.className='choice';
+  [['F','力の大きさ'],['A','板の面積の小ささ'],['P','１㎠あたりの力の大きさ']].forEach(([k,t])=>{
+    const b=document.createElement('button'); b.textContent=t; b.onclick=()=>{
+      ch.querySelectorAll('button').forEach(x=>x.classList.remove('pick')); b.classList.add('pick');
+      const fb=box.querySelector('.fb')||box.appendChild(Object.assign(document.createElement('div'),{className:'fb'}));
+      if(k==='P'){ fb.className='fb ok'; fb.textContent='正解！　１㎠あたりの力が大きいほど、深くしずむ。これが圧力。'; sp.answered=true; $('spColP').style.display=''; drawRec(); sfx('ok'); }
+      else { fb.className='fb ng'; fb.textContent= k==='F' ? '同じ力でも、しずみ方がちがう組はない？表で見てみよう。' : '同じ面積でも、しずみ方がちがう組はない？表で見てみよう。'; sfx('ng'); }
+    }; ch.appendChild(b);
+  });
+  box.appendChild(ch);
+}
 
-document.getElementById('soundBtn').textContent = soundOn?'🔊 音':'🔇 音';
-renderBench();
-renderHome();
+/* ============================================================
+   3 大気圧（教科書p.174〜176）
+   ============================================================ */
+let atm={mode:'h',h:0,hint:0,dHint:0,pushed:false};
+const PLACES=[{n:'海面',h:0},{n:'富士山',h:3776},{n:'エベレスト',h:8849}];
+PLACES.forEach(p=>{const b=document.createElement('button');b.className='sub';b.textContent=p.n;b.onclick=()=>{atm.h=p.h;$('alt').value=p.h;renderAtm();};$('altBtns').appendChild(b);});
+const hPa=h=>1013.25*Math.pow(1-2.25577e-5*h,5.25588);   // 標準大気
+$('alt').oninput=e=>{atm.h=+e.target.value;renderAtm();};
+document.querySelectorAll('#atmTabs .tab').forEach(b=>b.onclick=()=>{atm.mode=b.dataset.m;setOn('atmTabs','m',atm.mode);$('atmH').style.display=atm.mode==='h'?'':'none';$('atmD').style.display=atm.mode==='d'?'':'none';renderAtm();});
+const ATM_HINTS=[
+  ()=>`地面の上には、空の上まで<b>空気</b>がある。空気にも<b>質量</b>がある。`,
+  ()=>`右の<b>空気の柱</b>は、１㎡の板の上にある空気。海面では約１００００ｋｇ（１０００ｋｇのブロック約１０こ分）。高さを変えると、ブロックの数はどうなる？`,
+  ()=>`高い所ほど、上にある空気の柱が<b>短い</b>。ふくろの中の空気と、外の空気がおす力をくらべると…`,
+];
+$('atmHintBtn').onclick=()=>{if(atm.hint>=3)return;atm.hint++;addHint('atmHints',ATM_HINTS[atm.hint-1]());if(atm.hint>=3)$('atmHintBtn').disabled=true;sfx('hint');renderAtm();};
+const ATM_D_HINTS=[
+  ()=>`立方体は、<b>大きさ</b>は変わったが、<b>形</b>はどうなった？`,
+  ()=>`もし上からだけおされたら、立方体はどうなるはず？`,
+  ()=>`まわりの空気がおす力を、矢印で見てみよう。`,
+];
+$('atmDHintBtn').onclick=()=>{if(atm.dHint>=3)return;atm.dHint++;addHint('atmDHints',ATM_D_HINTS[atm.dHint-1]());if(atm.dHint>=3)$('atmDHintBtn').disabled=true;sfx('hint');renderAtm();};
+$('pushBtn').onclick=()=>{atm.pushed=true;sfx('pon');renderAtm();};
+$('pullBtn').onclick=()=>{atm.pushed=false;renderAtm();};
+/* ============================================================
+   4 体験コーナー（体験①〜⑤）
+   ============================================================ */
+const TK=[
+  {t:'体験①　吸盤を思いっきり引く',how:'吸盤を机にピタッとはりつけて、思いっきり引っぱる。',q:'引っぱっても、吸盤がなかなかはがれないのはなぜ？',w:'「吸盤と机のあいだの空気」「大気圧」'},
+  {t:'体験②　シリコンカバーを思いっきり引く',how:'シリコンカバーを机にピタッとはりつけて、思いっきり引っぱる。',q:'引っぱっても、シリコンカバーがなかなかはがれないのはなぜ？',w:'「カバーと机のあいだの空気」「大気圧」'},
+  {t:'体験③　新聞紙をかぶせたわりばしをたたく',how:'わりばしの３分の２を机にのせ、新聞紙をかぶせて空気をぬく。はみ出したところをたたく。',q:'新聞紙が持ち上がらず、わりばしが折れるのはなぜ？',w:'「新聞紙の下の空気」「大気圧」「面積」'},
+  {t:'体験④　コップにシリコンカバーでふたをして持ち上げる',how:'ビー玉を入れたコップにシリコンカバーでふたをして、ちょっとおす。カバーを持ち上げる。',q:'カバーを持つだけで、コップごと持ち上がるのはなぜ？',w:'「コップの中の空気」「大気圧」'},
+  {t:'体験⑤　沸騰した水が入った缶を、水に入れる',how:'缶に少し水を入れて沸騰させ、ふたをする。冷たい水の水そうに入れる。',q:'水に入れると、缶がつぶれるのはなぜ？',w:'「水蒸気」「缶の中の圧力」「大気圧」'},
+];
+let tk={i:0,played:false,hint:0};
+TK.forEach((x,i)=>{const b=document.createElement('button');b.className='tab sm';b.dataset.v=i;b.textContent=['①','②','③','④','⑤'][i];b.onclick=()=>{tk={i,played:false,hint:0};loadTk();};$('tkTabs').appendChild(b);});
+const TK_HINTS=[i=>`使う言葉　${TK[i].w}`, ()=>`空気の粒を見てみよう。<b>中（下）</b>と<b>外</b>で、空気の量はどうちがう？`, ()=>`まわりの空気がおす力（大気圧）を、矢印で見てみよう。`];
+function loadTk(){
+  setOn('tkTabs','v',tk.i);
+  const d=TK[tk.i]; $('tkTitle').textContent=d.t; $('tkHow').textContent=d.how; $('tkQ').textContent=tk.played?d.q:'';
+  $('tkHints').innerHTML=''; $('tkHintBtn').disabled=!tk.played;
+  renderTk();
+}
+$('tkPlay').onclick=()=>{tk.played=true;sfx('pon');$('tkQ').textContent=TK[tk.i].q;$('tkHintBtn').disabled=tk.hint>=3;renderTk(true);};
+$('tkReset').onclick=()=>{tk.played=false;tk.hint=0;loadTk();};
+$('tkHintBtn').onclick=()=>{if(tk.hint>=3)return;tk.hint++;addHint('tkHints',TK_HINTS[tk.hint-1](tk.i));if(tk.hint>=3)$('tkHintBtn').disabled=true;sfx('hint');renderTk();};
+function desk(y){el('rect',{x:0,y,width:640,height:430-y,fill:'var(--desk)'});el('rect',{x:0,y,width:640,height:10,fill:'#d8c6ae'});}
+function dots(n,seed,box,avoid){const R=seeded(2*n,seed);for(let i=0;i<n;i++){const x=box[0]+R[2*i]*(box[2]-box[0]),y=box[1]+R[2*i+1]*(box[3]-box[1]);if(avoid&&avoid(x,y))continue;el('circle',{cx:x,cy:y,r:3.2,fill:'var(--air-dot)'});}}
+function animIn(g,from){ // from の位置から今の位置へ
+  g.style.transition='none'; g.style.transform=from;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{g.style.transition='';g.style.transform='';}));
+}
+
+/* ===== 2 しずみ方：ななめ上から見た絵（案２） ===== */
+const depthOf=p=>Math.min(48,6+30*p);   // 見た目のしずみ（px）
+function renderSponge(animate){
+  cur=$('svg2'); cur.innerHTML='';
+  const x0=56, y0=408, SH=80, PU=.45, PV=.38;
+  const Pt=(u,v,h)=>[x0+u+v*PU, y0-v*PV-(h||0)];
+  const W=380, D=240;
+  // 机
+  el('polygon',{points:pl([[16,y0+14],[620,y0+14],[620,y0-D*PV-40],[16+D*PU*.4,y0-D*PV-40]]),fill:'var(--floor)'});
+  // スポンジ（前・右・上）
+  el('polygon',{points:pl([Pt(0,0),Pt(W,0),Pt(W,0,SH),Pt(0,0,SH)]),fill:'var(--sponge)'});
+  el('polygon',{points:pl([Pt(W,0),Pt(W,D),Pt(W,D,SH),Pt(W,0,SH)]),fill:'var(--sponge-d)'});
+  el('polygon',{points:pl([Pt(0,0,SH),Pt(W,0,SH),Pt(W,D,SH),Pt(0,D,SH)]),fill:'var(--sponge-l)'});
+  // スポンジの穴（小さな点）
+  const R=seeded(80,4);
+  for(let i=0;i<40;i++){const p=Pt(R[2*i]*W*.96+6,0,R[2*i+1]*(SH-10)+5);el('circle',{cx:p[0],cy:p[1],r:2.2,fill:'#e0b92b'});}
+  // 板の位置（上の面の中央）
+  const b=sp.side*36, cu=W/2, cv=D/2, d=sp.put?depthOf(spP()):0;
+  const FL=Pt(cu-b/2,cv-b/2,SH), FR=Pt(cu+b/2,cv-b/2,SH), BR=Pt(cu+b/2,cv+b/2,SH), BL=Pt(cu-b/2,cv+b/2,SH);
+  // へこみ（しずんだぶんの内側の壁）
+  const hole=el('polygon',{points:pl([FL,FR,BR,BL]),fill:'#b8901a',class:'fade',opacity:(sp.put&&!animate)?1:0});
+  // 板とペットボトル（へこみの前のふちで隠れるように切る）
+  const cid='spclip';
+  const cp=el('clipPath',{id:cid});
+  el('polygon',{points:pl([FL,FR,[FR[0]+200,FR[1]],[FR[0]+200,0],[FL[0]-200,0],[FL[0]-200,FL[1]]])},cp);
+  const outer=el('g',{'clip-path':`url(#${cid})`});
+  const g=el('g',{class:'anim'},outer);
+  const th=8;
+  el('polygon',{points:pl([FL,FR,[FR[0],FR[1]-th],[FL[0],FL[1]-th]]),fill:'var(--wood-d)'},g);
+  el('polygon',{points:pl([FR,BR,[BR[0],BR[1]-th],[FR[0],FR[1]-th]]),fill:'var(--wood-dd)'},g);
+  el('polygon',{points:pl([[FL[0],FL[1]-th],[FR[0],FR[1]-th],[BR[0],BR[1]-th],[BL[0],BL[1]-th]]),fill:'var(--wood)'},g);
+  // ペットボトル（さかさま）
+  const C=Pt(cu,cv,SH+th); const cx=C[0], base=C[1];
+  const bw=72, bh=196, by=base-bh;
+  const body=`M${cx-11},${base-12} L${cx-11},${base-34} C${cx-11},${base-50} ${cx-bw/2},${base-58} ${cx-bw/2},${base-80} L${cx-bw/2},${by+12} Q${cx-bw/2},${by} ${cx-bw/2+12},${by} L${cx+bw/2-12},${by} Q${cx+bw/2},${by} ${cx+bw/2},${by+12} L${cx+bw/2},${base-80} C${cx+bw/2},${base-58} ${cx+11},${base-50} ${cx+11},${base-34} L${cx+11},${base-12} Z`;
+  el('path',{d:body,fill:'#d6eaf6'},g);
+  const bc=el('clipPath',{id:'bclip2'},g); el('path',{d:body},bc);
+  const wl=sp.F===6?.86:.46, wy=base-12-(bh-12)*wl;
+  el('rect',{x:cx-bw/2,y:wy,width:bw,height:base-wy,fill:'#4aa3df','clip-path':'url(#bclip2)'},g);
+  el('rect',{x:cx-bw/2+10,y:by+16,width:9,height:bh-110,rx:4,fill:'#ffffff',opacity:.55},g);
+  el('rect',{x:cx-13,y:base-13,width:26,height:13,rx:3,fill:'#f08a3c'},g);
+  // 力のラベル
+  txt(cx+bw/2+12,by+50,Z(sp.F)+'Ｎ','flbl',24,'start',g);
+  txt(cx+bw/2+12,by+74,Z(sp.F*100)+'ｍＬ','lbl',14,'start',g);
+  if(!sp.put){ g.style.transform='translate(0px,-60px)'; }
+  else if(animate){
+    g.style.transition='none'; g.style.transform='translate(0px,-60px)';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{g.style.transition='';g.style.transform=`translate(0px,${d}px)`;setTimeout(()=>hole.setAttribute('opacity',1),500);}));
+  } else g.style.transform=`translate(0px,${d}px)`;
+  // 読み取り
+  txt(20,40,'板の面積　'+Z(sp.side*sp.side)+'㎠','lbl',20,'start');
+  txt(20,68,'ペットボトル　'+Z(sp.F)+'Ｎ','flbl',18,'start');
+  // 上から見た板（１㎠の板を離して並べる）
+  const tg=el('g',{transform:'translate(486,30)'});
+  txt(64,0,'上から見た板','lbl',14,'middle',tg);
+  const cs=Math.min(22,120/sp.side), off=64-cs*sp.side/2;
+  for(let i=0;i<sp.side;i++)for(let j=0;j<sp.side;j++) el('rect',{x:off+i*cs,y:12+j*cs,width:cs-3,height:cs-3,rx:2,fill:'var(--wood)'},tg);
+  txt(64,12+cs*sp.side+20,'１㎠の板が','lbl',14,'middle',tg);
+  txt(64,12+cs*sp.side+42,Z(sp.side*sp.side)+'枚','lbl',18,'middle',tg);
+}
+
+/* ===== 3 大気圧：空気の柱を「１０００ｋｇのブロック」で積む（案２の絵） ===== */
+function airBlock(parent,w,h,dx,dy,label){
+  el('polygon',{points:pl([[0,-h],[w,-h],[w+dx,-h-dy],[dx,-h-dy]]),fill:'var(--air-l)'},parent);
+  el('polygon',{points:pl([[w,0],[w,-h],[w+dx,-h-dy],[w+dx,-dy]]),fill:'var(--air-dot)'},parent);
+  el('rect',{x:0,y:-h,width:w,height:h,fill:'var(--air-m)'},parent);
+  if(label) txt(w/2,-h/2+5,label,'albl',13,'middle',parent);
+}
+function snackBag(parent,cx,cy,k,arrows){
+  // k：ふくらみ（１＝海面）
+  const w=92*Math.min(1.18,.9+.1*k), h=62*k, bul=10+22*(k-1);
+  const g=el('g',{},parent);
+  el('path',{d:`M${cx-w/2},${cy-h/2} Q${cx},${cy-h/2-bul} ${cx+w/2},${cy-h/2} Q${cx+w/2+bul*.8},${cy} ${cx+w/2},${cy+h/2} Q${cx},${cy+h/2+bul} ${cx-w/2},${cy+h/2} Q${cx-w/2-bul*.8},${cy} ${cx-w/2},${cy-h/2} Z`,fill:'#e95c8a'},g);
+  el('path',{d:`M${cx-w/2+10},${cy-h/2+8} Q${cx},${cy-h/2-bul+10} ${cx+w/2-10},${cy-h/2+8} L${cx+w/2-10},${cy-h/2+16} Q${cx},${cy-h/2-bul+18} ${cx-w/2+10},${cy-h/2+16} Z`,fill:'#f490b3'},g);
+  // ギザギザの口（上下）
+  for(const yy of [cy-h/2-bul*.55-8, cy+h/2+bul*.55-2]){
+    let d=`M${cx-w/2-4},${yy}`; const n=10;
+    for(let i=0;i<=n;i++){const x=cx-w/2-4+(w+8)*i/n; d+=` L${x},${yy+(i%2?0:10)}`;}
+    d+=` L${cx+w/2+4},${yy+10} L${cx-w/2-4},${yy+10} Z`;
+    el('path',{d,fill:'#b8335f'},g);
+  }
+  txt(cx,cy+6,'おかし','wt',16,'middle',g);
+  if(arrows){
+    const out=Math.max(4,9-3*(k-1)), inn=9;
+    for(const [dx,dy,deg] of [[-1,0,0],[1,0,180],[0,-1,90],[0,1,-90]]){
+      const ex=cx+dx*(w/2+bul*.7), ey=cy+dy*(h/2+bul*.7);
+      arrowAt(ex+dx*3,ey+dy*3,deg,34,out,g,'var(--air)');           // 外の空気がおす（外から内へ）
+      arrowAt(ex-dx*3,ey-dy*3,deg+180,28,inn,g,'#8a1f45');          // 中の空気がおす（内から外へ）
+    }
+  }
+  return g;
+}
+function renderAtm(){
+  cur=$('svg3'); cur.innerHTML='';
+  if(atm.mode==='d') return renderAtmDir();
+  const h=atm.h, P=hPa(h), ton=P/101.325;  // 1000kgブロックの数（海面で約１０こ）
+  // 左：山（標高）
+  el('rect',{x:0,y:0,width:330,height:430,fill:'#e6f1fb'});
+  const base=404, top=150, gy=base-h/8849*(base-top);
+  el('path',{d:`M0,${base} L90,${base} L250,${top} L330,${base-60} L330,430 L0,430 Z`,fill:'#5f9b5a'});
+  el('path',{d:`M${250-28},${top+44} L250,${top} L${250+16},${top+30} L${250+4},${top+38} L${250-8},${top+30} Z`,fill:'#ffffff'});
+  el('rect',{x:0,y:base,width:330,height:26,fill:'#2f78c4'});
+  // 空気の粒（下ほど多い）
+  const R=seeded(300,7);
+  for(let i=0;i<150;i++){
+    const x=R[2*i]*330, y=Math.max(8,base-Math.pow(R[2*i+1],1.8)*395);
+    const sx=x<90?base:x<250?base-(x-90)/160*(base-top):top+(x-250)/80*(base-60-top);
+    if(y<sx-6) el('circle',{cx:x,cy:y,r:3,fill:'var(--air-dot)'});
+  }
+  // いまの高さ（ふくろの位置：山の左の斜面）
+  const bx=90+(base-gy)/(base-top)*160;
+  snackBag(cur,bx-8,gy-50,1+(Math.pow(1013/P,0.55)-1)*.55,atm.hint>=3);
+  el('rect',{x:bx-20,y:gy-3,width:28,height:6,rx:3,fill:'#2b2a33'});
+  // 右：１㎡の板の上の空気の柱
+  const ox=402, oy=404, w=118, dx=44, dy=24, bh=24;
+  el('polygon',{points:pl([[ox-24,oy+20],[ox+w+dx+24,oy+20],[ox+w+dx+24,oy-dy-8],[ox-10,oy-dy-8]]),fill:'var(--floor)'});
+  const G={Pt:(u,v)=>[ox+u*w+v*dx, oy-v*dy],th:12};
+  drawSlab(G,0,0,1,1,cur);
+  txt(ox+w/2,oy+30,'１㎡（基準の板１枚）','lbl',14);
+  const full=Math.floor(ton), part=ton-full;
+  for(let i=0;i<=full;i++){
+    const hh=i<full?bh:bh*part; if(hh<1) continue;
+    const g=el('g',{transform:`translate(${ox},${oy-12-i*bh})`});
+    airBlock(g,w,hh,dx,dy,i<full?'１０００ｋｇ':'');
+  }
+  const colTop=oy-12-ton*bh-dy;
+  txt(ox+w/2+dx/2,colTop-30,'１㎡の上の空気','albl',15);
+  txt(ox+w/2+dx/2,colTop-10,'約'+Z(Math.round(ton*1000/100)*100)+'ｋｇ','albl',18);
+  // 読み取り
+  txt(352,32,'標高　'+Z(Math.round(h))+'ｍ','lbl',20,'start');
+  txt(352,60,'大気圧　約'+Z(Math.round(P))+'ｈＰａ','albl',22,'start');
+  txt(352,80,'（１ｈＰａ＝１００Ｐａ）','lbl',12,'start');
+}
+function renderAtmDir(){
+  const push=atm.pushed, cy=230;
+  el('rect',{x:0,y:390,width:640,height:40,fill:'var(--floor)'});
+  // 注射器の筒
+  const L=150, R=560, T=cy-80, B=cy+80;
+  el('rect',{x:L,y:T,width:R-L,height:B-T,fill:'#e3eef6'});
+  el('rect',{x:L,y:T,width:R-L,height:14,fill:'#f4f9fc'});
+  el('rect',{x:L,y:T-8,width:R-L,height:8,fill:'#9db3c4'}); el('rect',{x:L,y:B,width:R-L,height:8,fill:'#9db3c4'});
+  for(let i=1;i<10;i++) el('rect',{x:L+i*(R-L)/10,y:T,width:3,height:i%5?16:28,fill:'#9db3c4'});
+  el('path',{d:`M${R},${cy-40} L${R+30},${cy-14} L${R+30},${cy+14} L${R},${cy+40} Z`,fill:'#9db3c4'});
+  el('rect',{x:R+30,y:cy-16,width:20,height:32,rx:5,fill:'#5b6570'});
+  // ピストン
+  const px=push?300:L;
+  const pg=el('g',{class:'anim'});
+  el('rect',{x:L-22,y:T+2,width:26,height:B-T-4,rx:4,fill:'#3a4652'},pg);
+  el('rect',{x:L-200,y:cy-18,width:180,height:36,fill:'#6c8296'},pg);
+  el('rect',{x:L-230,y:cy-60,width:30,height:120,rx:6,fill:'#4a5f73'},pg);
+  pg.style.transform=`translate(${px-L}px,0px)`;
+  // 中の空気の粒
+  const n=push?70:44, Rr=seeded(2*n,3), left=push?312:166, ccx=430;
+  const s=push?66:100;
+  for(let i=0;i<n;i++){const x=left+Rr[2*i]*(R-12-left), y=T+10+Rr[2*i+1]*(B-T-20); if(Math.abs(x-ccx)<s/2+14&&Math.abs(y-cy)<s/2+14)continue; el('circle',{cx:x,cy:y,r:3.4,fill:'var(--air-dot)'});}
+  // 発泡ポリスチレンの立方体（ななめ上から）
+  const cdx=s*.32, cdy=s*.3;
+  const cg=el('g',{transform:`translate(${ccx-s/2-cdx/2},${cy+s/2})`});
+  el('polygon',{points:pl([[0,-s],[s,-s],[s+cdx,-s-cdy],[cdx,-s-cdy]]),fill:'#ffffff'},cg);
+  el('polygon',{points:pl([[s,0],[s,-s],[s+cdx,-s-cdy],[s+cdx,-cdy]]),fill:'#d9d9cf'},cg);
+  el('rect',{x:0,y:-s,width:s,height:s,fill:'#f1f1ea'},cg);
+  // ヒント２：もし上からだけおされたら
+  if(atm.dHint>=2){
+    const gg=el('g',{transform:'translate(40,372)'});
+    el('rect',{x:0,y:-28,width:130,height:28,fill:'#cfcfc4'},gg);
+    arrowAt(65,-30,90,40,8,gg,'var(--air)');
+    txt(65,22,'上からだけなら、こうなる？','lbl',13,'middle',gg);
+  }
+  // ヒント３：あらゆる向きからおす
+  if(atm.dHint>=3){
+    const Lr=push?46:34, wd=push?10:7;
+    [[0,-1],[0,1],[-1,0],[1,0],[-.7,-.7],[.7,-.7],[-.7,.7],[.7,.7]].forEach(([dx,dy])=>{
+      const nx=dx/Math.hypot(dx,dy), ny=dy/Math.hypot(dx,dy);
+      const tipx=ccx+nx*(s/2+6), tipy=cy+ny*(s/2+6);
+      arrowAt(tipx,tipy,Math.atan2(-ny,-nx)*180/Math.PI,Lr,wd,null,'var(--air)');
+    });
+  }
+  txt(ccx,B+50,'発泡ポリスチレンの立方体','lbl',16);
+  txt(330,50,push?'ピストンをおした（中の空気がおしちぢめられた）':'はじめ','lbl',20);
+}
+
+/* ===== 4 体験コーナー：絵を描き直し、動きを段階で見せる ===== */
+tk.ph=0;
+function tkDesk(y){ // ななめ上から見た机
+  el('polygon',{points:pl([[0,y],[640,y],[640,y-70],[60,y-70]]),fill:'var(--desk)'});
+  el('rect',{x:0,y,width:640,height:430-y,fill:'var(--desk-d)'});
+}
+function hand(parent,x,y,grab){ // こぶし（上から持つ）
+  const g=el('g',{transform:`translate(${x},${y})`},parent);
+  el('rect',{x:-34,y:-60,width:68,height:56,rx:20,fill:'#e7b58f'},g);
+  for(let i=0;i<4;i++) el('rect',{x:-30+i*15,y:grab?-14:-8,width:13,height:grab?16:20,rx:6,fill:'#d9a07a'},g);
+  el('rect',{x:-20,y:-110,width:40,height:54,rx:10,fill:'#3f6fb0'},g); // そで
+  return g;
+}
+function shake(g){ g.animate([{transform:'translateX(0)'},{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(-3px)'},{transform:'translateX(0)'}],{duration:420,iterations:2}); }
+function airArrowsDown(xs,y,len,w){ xs.forEach(x=>arrow(x,y-len,y,w,null,'var(--air)')); }
+function renderTk(){
+  cur=$('svg4'); cur.innerHTML='';
+  const i=tk.i, ph=tk.played?tk.ph:0, h=tk.hint;
+  if(i===0||i===1){
+    const dy=340; tkDesk(dy);
+    const cx=320, rim=i===0?170:220, pull=ph>=2?1:0;
+    const top=dy-(i===0?62:22)-(pull?(i===0?44:34):0);
+    if(h>=2) dots(130,11,[10,16,630,dy-74],(x,y)=>Math.abs(x-cx)<rim/2+10&&y>top-10);
+    const g=el('g',{});
+    if(i===0){
+      el('path',{d:`M${cx-rim/2},${dy} Q${cx-rim/2+18},${top+10} ${cx-16},${top} L${cx+16},${top} Q${cx+rim/2-18},${top+10} ${cx+rim/2},${dy} Z`,fill:'#d94f63'},g);
+      el('path',{d:`M${cx-rim/2},${dy} L${cx+rim/2},${dy} L${cx+rim/2-6},${dy-8} L${cx-rim/2+6},${dy-8} Z`,fill:'#b33a4d'},g);
+      el('path',{d:`M${cx-rim/2+30},${dy-14} Q${cx-30},${top+18} ${cx-12},${top+8}`,stroke:'#ee8494','stroke-width':6,fill:'none','stroke-linecap':'round'},g);
+      el('rect',{x:cx-14,y:top-56,width:28,height:58,rx:8,fill:'#b33a4d'},g);
+    }else{
+      el('path',{d:`M${cx-rim/2},${dy} Q${cx},${dy-10} ${cx+rim/2},${dy} L${cx+rim/2-10},${dy-10} Q${cx},${top} ${cx-rim/2+10},${dy-10} Z`,fill:'#e9e9e4'},g);
+      el('path',{d:`M${cx-rim/2+10},${dy-10} Q${cx},${top} ${cx+rim/2-10},${dy-10} Q${cx},${top+16} ${cx-rim/2+10},${dy-10} Z`,fill:'#f7f7f4'},g);
+      el('rect',{x:cx-10,y:top-40,width:20,height:44,rx:8,fill:'#c9c9c2'},g);
+    }
+    if(ph>=1){ hand(g,cx,top-(i===0?40:26),true); }
+    if(ph>=2){ arrowAt(cx+70,top-80,-90,70,12,g,'var(--force)'); txt(cx+90,top-100,'思いっきり引く','flbl',18,'start',g); }
+    if(ph>=3){ txt(cx,48,'はがれない！','flbl',26); shake(g); }
+    if(h>=3){
+      const n=9; for(let k=0;k<n;k++){const t=(k+.5)/n, x=cx-rim/2+t*rim, y=dy-8-Math.sin(t*Math.PI)*(dy-8-top-4); arrow(x,y-52,y-4,6,null,'var(--air)');}
+      txt(cx-rim/2-14,dy-60,'大気圧','albl',18,'end');
+    }
+    txt(90,dy-24,i===0?'吸盤':'シリコンカバー','lbl',18);
+  }
+  else if(i===2){
+    const dy=320; el('polygon',{points:pl([[0,dy],[430,dy],[430,dy-70],[40,dy-70]]),fill:'var(--desk)'}); el('rect',{x:0,y:dy,width:430,height:110,fill:'var(--desk-d)'});
+    const pL=50,pR=410;
+    if(h>=2) dots(120,21,[10,16,630,dy-16],(x,y)=>(x>pL-6&&x<pR+6&&y>dy-60)||(x<430&&y>dy-72&&y<dy));
+    // わりばし（机の上の部分と、はみ出した部分）
+    el('rect',{x:150,y:dy-12,width:280,height:12,rx:3,fill:'#e6c48b'});
+    const s2=el('g',{});
+    el('rect',{x:430,y:dy-12,width:150,height:12,rx:3,fill:'#e6c48b'},s2);
+    if(ph>=2){ s2.setAttribute('transform',`rotate(38 430 ${dy})`); }
+    // 新聞紙（文字の行で新聞紙らしく）
+    el('path',{d:`M${pL},${dy-2} L${pR},${dy-2} L${pR-30},${dy-58} L${pL+30},${dy-58} Z`,fill:'#ebe7dd'});
+    for(let r=0;r<5;r++){const y=dy-12-r*10, sh=(dy-2-y)/56*30; for(let c=0;c<6;c++) el('rect',{x:pL+sh+12+c*((pR-pL-2*sh-24)/6),y,width:(pR-pL-2*sh-24)/6-8,height:4,fill:'#b9b3a5'});}
+    el('rect',{x:pL+30,y:dy-58,width:pR-pL-60,height:10,fill:'#9a9384'});
+    // 手でたたく
+    if(ph>=1){ const hg=hand(cur,520,ph>=2?dy+6:dy-110,false); }
+    if(ph>=2){ txt(520,48,'わりばしが折れた！','flbl',22); }
+    if(ph>=3){ txt(230,48,'新聞紙は持ち上がらない','lbl',20); }
+    if(h>=3){ for(let k=0;k<10;k++){const x=pL+40+k*(pR-pL-80)/9; arrow(x,dy-110,dy-62,6,null,'var(--air)');} txt(pL,dy-120,'大気圧','albl',18,'start'); }
+    txt(230,dy+40,'新聞紙','lbl',18); txt(440,dy+34,'わりばし','lbl',16,'start');
+  }
+  else if(i===3){
+    const dy=370; tkDesk(dy);
+    const cx=320, lift=ph>=2?60:0;
+    const g=el('g',{});
+    const T=dy-140-lift, Bt=dy-lift;
+    if(h>=2) dots(120,31,[10,16,630,dy-74],(x,y)=>Math.abs(x-cx)<96&&y>T-40&&y<Bt+6);
+    el('path',{d:`M${cx-60},${T} L${cx+60},${T} L${cx+44},${Bt} L${cx-44},${Bt} Z`,fill:'#cfe6f5'},g);
+    el('path',{d:`M${cx-46},${T+8} L${cx-36},${T+8} L${cx-26},${Bt-10} L${cx-34},${Bt-10} Z`,fill:'#eef7fc'},g);
+    el('circle',{cx:cx+6,cy:Bt-24,r:20,fill:'#3fae7a'},g); el('circle',{cx:cx,cy:Bt-30,r:6,fill:'#8fd8b4'},g);
+    if(h>=2){ const R=seeded(16,5); for(let k=0;k<6;k++) el('circle',{cx:cx-30+R[2*k]*60,cy:T+20+R[2*k+1]*90,r:3.2,fill:'var(--air-dot)'},g); }
+    // シリコンカバー
+    el('path',{d:`M${cx-86},${T} Q${cx},${T+6} ${cx+86},${T} L${cx+74},${T-12} Q${cx},${T-30} ${cx-74},${T-12} Z`,fill:'#e9e9e4'},g);
+    el('rect',{x:cx-10,y:T-56,width:20,height:36,rx:8,fill:'#c9c9c2'},g);
+    if(ph>=1) hand(g,cx,T-44,true);
+    if(ph>=2){ arrowAt(cx+80,T-70,-90,56,11,g,'var(--force)'); txt(cx+100,T-90,'カバーだけを持って上げる','flbl',16,'start',g); }
+    if(ph>=3) txt(24,48,'コップごと持ち上がった！','flbl',22,'start');
+    if(h>=3){ for(let k=-2;k<=2;k++) arrowAt(cx+k*16,Bt+4,-90,40,6,null,'var(--air)'); arrowAt(cx-70,T+80,0,34,6,null,'var(--air)'); arrowAt(cx+70,T+80,180,34,6,null,'var(--air)'); txt(cx+90,Bt+30,'大気圧','albl',18,'start'); }
+  }
+  else {
+    const dy=380; tkDesk(dy);
+    // 水そう
+    el('rect',{x:340,y:210,width:270,height:170,fill:'#cfe6f5'}); el('rect',{x:346,y:240,width:258,height:134,fill:'#7fb8e6'}); el('rect',{x:346,y:240,width:258,height:8,fill:'#a9d0ef'});
+    const inW=ph>=1, crush=ph>=2;
+    const cx=inW?475:170, base=inW?366:dy;
+    const g0=el('g',{transform:`translate(${cx},${base})`}); const g=el('g',{},g0);
+    const can= crush?`M-40,0 L40,0 L30,-36 L40,-74 L26,-112 L40,-150 L-40,-150 L-28,-108 L-40,-70 L-30,-34 Z`:`M-40,0 L40,0 L40,-150 L-40,-150 Z`;
+    el('path',{d:can,fill:'#b8c0c8'},g);
+    el('rect',{x:-30,y:-140,width:10,height:120,fill:'#e4e9ed'},g);
+    el('rect',{x:-40,y:-152,width:80,height:10,fill:'#8f99a3'},g);
+    if(inW) el('rect',{x:-11,y:-162,width:22,height:12,rx:3,fill:'#5b6570'},g); // ふた
+    if(!inW){ for(let k=0;k<4;k++) el('circle',{cx:4+k*8,cy:-176-k*16,r:8,fill:'#cdd6de'},g); txt(0,40,'湯気が出ている','lbl',15,'middle',g); }
+    if(h>=2){ if(!crush){ const R=seeded(40,9); for(let k=0;k<18;k++) el('circle',{cx:-30+R[2*k]*60,cy:-140+R[2*k+1]*130,r:3.6,fill:'#7c8a96'},g);} else { const R=seeded(8,9); for(let k=0;k<3;k++) el('circle',{cx:-20+R[2*k]*40,cy:-60+R[2*k+1]*50,r:3.2,fill:'var(--air-dot)'},g); el('ellipse',{cx:0,cy:-8,rx:22,ry:5,fill:'#4aa3df'},g);} }
+    if(ph>=1&&!crush) txt(475,190,'ふたをして、冷たい水へ','lbl',17);
+    if(crush){ txt(475,190,'缶がつぶれた！','flbl',22); shake(g); }
+    if(h>=3&&crush){ for(const [x,y,deg] of [[475-50,300,0],[475+50,300,180],[475-50,250,0],[475+50,250,180]]) arrowAt(x,y,deg,40,6,null,'var(--air)'); txt(330,150,'大気圧（水の圧力も）','albl',16,'end'); }
+    if(!inW&&h>=2) txt(170,dy-200,'中は水蒸気','lbl',15);
+    if(crush&&h>=2) txt(20,40,'冷えたあと、中の粒はどうなった？','lbl',17,'start');
+    txt(475,dy+34,'冷たい水','lbl',16);
+  }
+}
+$('tkPlay').onclick=()=>{
+  tk.played=true; tk.ph=1; sfx('pon'); $('tkQ').textContent=''; renderTk();
+  const seq=[[700,2],[1500,3]];
+  clearTimeout(tk.t1); clearTimeout(tk.t2);
+  const me=tk;
+  tk.t1=setTimeout(()=>{if(tk!==me||!tk.played)return;tk.ph=2;sfx('tap');renderTk();},seq[0][0]);
+  tk.t2=setTimeout(()=>{if(tk!==me||!tk.played)return;tk.ph=3;renderTk();$('tkQ').textContent=TK[tk.i].q;$('tkHintBtn').disabled=tk.hint>=3;},seq[1][0]);
+};
+
+/* 起動 */
+loadCalc('p',true);
+loadTk();
 </script>
 </body>
 </html>
