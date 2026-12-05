@@ -45,7 +45,9 @@ button:disabled{opacity:.45;cursor:default}
 .ops{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:0 6px}
 .ops .msg{font-family:"Zen Maru Gothic";font-weight:700;font-size:16px;color:var(--sub)}
 .side{flex:1;background:var(--panel);border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:300px;overflow-y:auto;max-height:calc(100vh - 80px)}
-.q{font-size:20px;line-height:1.6;font-weight:700;margin:0;word-break:auto-phrase}
+.q{font-size:20px;line-height:1.6;font-weight:700;margin:-4px 0 6px;word-break:auto-phrase}
+.qlab{align-self:flex-start;font-family:"Zen Maru Gothic";font-weight:900;font-size:14px;background:var(--ink);color:#fff;border-radius:8px;padding:2px 12px}
+.qlab.sub{background:var(--btn);color:var(--ink)}
 .note{font-size:14px;color:var(--sub);line-height:1.6;margin:0}
 .ansrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ansrow .grp{display:inline-flex;align-items:center;gap:8px}
@@ -149,7 +151,9 @@ input[type=range]{width:100%;accent-color:var(--go)}
         <button class="tab sm" data-u="yen">円で考える</button>
       </span>
     </div>
+    <div class="qlab">問題</div>
     <p class="q" id="q"></p>
+    <div class="qlab sub">考え方</div>
     <div id="steps" style="display:flex;flex-direction:column;gap:10px"></div>
     <div class="row bottom"><button class="sub" id="nextBtn">べつの数で</button></div>
   </div>
@@ -339,7 +343,14 @@ function buildSteps(){
 
 /* ---------- 段の表示 ---------- */
 /* 文は「、」「。」「」」のあと・「「」の前で区切り、かたまりごとに折り返す（言葉の途中で改行しない） */
-function chunks(t){ return t.replace(/([、。」])/g,'$1 ').replace(/「/g,' 「').split(' ').filter(x=>x); }
+/* さらに、ひらがなのあとに漢字・カタカナ・数字が来るところでも区切る（文節の切れ目）。最後が短いときは前にくっつける */
+function chunks(t){
+  const a=chunks0(t).flatMap(c=>/[「」]/.test(c)?[c]:c.replace(/([ぁ-ゖ]+)(?=[一-龯々ァ-ヶ０-９Ａ-Ｚａ-ｚ0-9])/g,'$1').split('').filter(x=>x));
+  for(let i=a.length-1;i>0;i--) if(a[i].length<=2&&!/^「/.test(a[i])&&!/[、。」]$/.test(a[i-1])) a.splice(i-1,2,a[i-1]+a[i]);   // ２字以下は前にくっつける
+  if(a.length>1&&a[a.length-1].length<6&&!/^「/.test(a[a.length-1])&&!/[、。」]$/.test(a[a.length-2])) a.splice(-2,2,a[a.length-2]+a[a.length-1]);
+  return a;
+}
+function chunks0(t){ return t.replace(/([、。」])/g,'$1 ').replace(/「/g,' 「').split(' ').filter(x=>x); }
 const wrapPh=c=>`<span class="ph">${c}</span>`;
 // 問いの文の最後の６字は切り離さない（「何Ｎ？」だけが次の行に落ちないように）
 // 短い文（16字まで）は丸ごと１かたまり。長いときは、うしろから５〜10字の間にある「の・に・を・が・で」のあとで切る（言葉の途中で切らない）
@@ -697,7 +708,7 @@ function toYen(){
   const keep={step:S.step,item:S.item,split:S.split,merged:S.merged,prev:S.prev,wasOpen:S.wasOpen};
   yen=true; setOn('unitTabs','u','yen'); sfx('pon');
   S=newState(); Object.assign(S,keep);
-  $('q').textContent=qText(); renderSteps(); renderCalc();
+  $('q').innerHTML=phAll(chunks(qText())); renderSteps(); renderCalc();
 }
 
 /* ---------- 問題の読みこみ ---------- */
@@ -712,7 +723,7 @@ function loadCalc(k,first){
   $('nextBtn').textContent=k==='ex'?'つぎの例題':'べつの数で';
   setOn('exTabs','v',exI);
   S=newState();
-  $('q').textContent=qText();
+  $('q').innerHTML=phAll(chunks(qText()));
   renderSteps(); renderCalc();
 }
 function qText(){
@@ -727,7 +738,7 @@ $('nextBtn').onclick=()=>{ if(kind==='ex'){exI=(exI+1)%EX.length;loadCalc('ex');
 document.querySelectorAll('#unitTabs .tab').forEach(b=>b.onclick=()=>{
   yen=b.dataset.u==='yen'; setOn('unitTabs','u',b.dataset.u);
   const keep={...P}; P=keep; S=newState(); // 同じ数のまま、言葉だけかえる
-  $('q').textContent=qText(); renderSteps(); renderCalc();
+  $('q').innerHTML=phAll(chunks(qText())); renderSteps(); renderCalc();
 });
 /* ============================================================
    2 しずみ方（教科書p.172 調べよう：ペットボトル・段ボール・スポンジ）
