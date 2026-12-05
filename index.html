@@ -17,7 +17,7 @@
   --bg:#f4ece0; --panel:#ffffff; --ink:#2b2a33; --sub:#5e564c; --btn:#efe6d8; --btn-ink:#2b2a33;
   --go:#1f6fb2; --go-ink:#ffffff; --sel:#2b2a33; --hint-bg:#f6f1e8; --ok:#1d7a46; --ng:#b3362c;
   /* 物の色 */
-  --wood:#d39a4c; --wood-l:#e8b66e; --wood-d:#9c6526; --wood-dd:#83531c; --ghost:#efe2cc; --grid:#7a4b17;
+  --wood:#d39a4c; --wood-l:#e8b66e; --wood-d:#9c6526; --wood-dd:#83531c; --ghost:#efe2cc; --band:#ffe7a3; --grid:#7a4b17;
   --force:#e0353f; --force-l:#f2737a; --force-d:#a8202a;
   --air:#2f6fc0; --air-dot:#7fb3e3; --air-l:#cfe3f6; --air-m:#a9cdee;
   --sponge:#f2cf3f; --sponge-l:#f8e27e; --sponge-d:#c9a21c; --desk:#c9b49a; --desk-d:#9b8468; --floor:#ebe2d3;
@@ -84,6 +84,9 @@ body{word-break:auto-phrase}
 .figask>.msg:first-child{font-size:22px;color:var(--ink);margin-right:4px}
 .figask .opt{background:#fff;font-size:18px;padding:7px 14px}
 .figask .ngm{color:var(--ng);width:100%;text-align:center;font-size:15px}
+.pointL{margin:0;font-family:"Zen Maru Gothic";font-weight:900;font-size:17px;color:var(--go)}
+.glow{animation:glow 1.3s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(31,111,178,0)}50%{box-shadow:0 0 0 8px rgba(31,111,178,.35)}}
 .figask .ngm:empty{display:none}
 @media (max-width:520px){.figask{gap:6px}.figask>.msg:first-child{font-size:19px}.figask .opt{font-size:16px;padding:7px 12px}}
 .figask.late{animation:figIn .4s 1.5s both}
@@ -370,6 +373,8 @@ function sentHTML(pre,blank,post){
 }
 function renderSteps(){
   const box=$('steps'); box.innerHTML='';
+  // 図の下で何算か答えたら（なぜ？まで）、右の②は自動で埋める
+  if(!P.ex&&S.figOk&&!S.figWhy){ const i2=S.steps.findIndex(s=>s.title==='② 何算？'); if(S.step===i2){S.step++;S.item=0;S.msg='';} }
   S.steps.forEach((st,si)=>{
     if(si>S.step) return;
     const cur=si===S.step && !S.solved;
@@ -382,7 +387,12 @@ function renderSteps(){
         const pp=document.createElement('p'); pp.className='sent';
         pp.innerHTML=sentHTML(it.pre,`<span class="blank${filled?' fill':''}">${filled?it.opts.find(o=>o[1])[0]:'　'}</span>`,it.post);
         d.appendChild(pp);
-        if(!filled){
+        if(!filled&&!P.ex&&st.title==='② 何算？'){   // 何算かは、左の図の下で答える（聞く場所を１つに）
+          const go={p:yen?'１枚ずつに分ける':'１㎡ずつに分ける',f:'全部あつめる',a:`${Z(P.p)}${U()}ずつに分ける`}[P.kind];
+          const dn=isOpen()===(P.kind!=='f');
+          d.insertAdjacentHTML('beforeend',`<p class="pointL">${phAll(chunks('← '+(dn?'左の図の下で、何算か答えよう':`左の図の「${go}」をおして、図の下で何算か答えよう`)))}</p>`);
+        }
+        else if(!filled){
           const ch=document.createElement('div'); ch.className='opts';
           it.opts.forEach(o=>{const b=document.createElement('button');b.className='opt';b.textContent=o[0];
             b.onclick=()=>{ if(o[1]){ sfx('pon'); S.msg=''; S.item++; if(S.item>=st.items.length){S.step++;S.item=0;} renderSteps(); }
@@ -438,6 +448,7 @@ function renderSteps(){
   });
   if(S.solved){ const s=document.createElement('div'); s.className='sum'; s.innerHTML=sumText(); box.appendChild(s); }
   if(S.solved&&!P.ex) renderPractice(box);
+  if(!P.ex&&!(S.solved&&(S.pr||0)<PRAC[P.kind].length)){ S.justOpened=false; renderOps(); }   // ボタンの光り方を段に合わせる
 }
 /* ---------- 求め方がわかったら、すぐに例題を３問
    （１）整数　（２）答えが小数（10÷4＝2.5）　（３）小数の面積（10÷0.25＝40） ---------- */
@@ -449,10 +460,23 @@ function pracQ(k,x){
   if(k==='f') return {q:`１㎡あたり${fmt(x.p)}Ｎの圧力が、${fmt(x.A)}㎡の板にはたらいている。板全体にはたらく力は何Ｎ？`,op:'×',pairs:[[x.p,x.A],[x.A,x.p]],ans:x.p*x.A,unit:'Ｎ'};
   return {q:`${fmt(x.F)}Ｎの力がはたらき、圧力は１㎡あたり${fmt(x.p)}Ｎ。板の面積は何㎡？`,op:'÷',pairs:[[x.F,x.p]],ans:x.F/x.p,unit:'㎡'};
 }
+/* 例題のヒント（１段目：円にいいかえ／小数は図で。２段目：きまり） */
+function pracHint(k,i,x,L){
+  const F=x.F??x.p*x.A, A=x.A??x.F/x.p, p=x.p??x.F/x.A, frac=A<1||x.A==null&&F/p<1;
+  if(L<=1){
+    if(i===2) return {p:'わり算で、答えが大きくなることもあるよ。左の図：１㎡は、０.２５㎡の板の４こ分。',
+                      f:'かけ算で、答えが小さくなることもあるよ。左の図：０.２５㎡は、１㎡の４分の１。',
+                      a:'わり算で、答えが１より小さくなることもあるよ。'}[k];
+    return {p:`円で考えると「${fmt(F)}円を、${fmt(A)}枚で同じだけ分けると、１枚あたり何円？」と同じ。`,
+            f:`円で考えると「１枚${fmt(p)}円の板が${fmt(A)}枚。全部で何円？」と同じ。`,
+            a:`円で考えると「${fmt(F)}円を、１枚${fmt(p)}円ずつにすると、何枚？」と同じ。`}[k];
+  }
+  return {p:'圧力＝力÷面積。どんな数でも、わり算。',f:'力＝圧力×面積。どんな数でも、かけ算。',a:'面積＝力÷圧力。どんな数でも、わり算。'}[k];
+}
 function renderPractice(box){
   const k=P.kind, list=PRAC[k]; S.pr=S.pr||0;
   const d=document.createElement('div'); d.className='step prac';
-  d.innerHTML='<div class="stitle">例題　３問　何算？</div>';
+  d.innerHTML='<div class="stitle">例題　３問　何算？　（左の図も見よう）</div>';
   list.forEach((x,i)=>{
     if(i>S.pr) return;
     const Q=pracQ(k,x), done=i<S.pr;
@@ -461,10 +485,11 @@ function renderPractice(box){
     const okW=Q.op==='×'?'かけ算':'わり算';
     if(done){ d.insertAdjacentHTML('beforeend',`<p class="sent">何算？　→　<span class="blank fill">${okW}</span></p>`); return; }
     const ch=document.createElement('div'); ch.className='opts';
-    const fb=document.createElement('div'); fb.className='fb';
-    ['わり算','かけ算'].forEach(w=>{ const b=document.createElement('button'); b.className='opt'; b.textContent=w;
-      b.onclick=()=>{ if(w===okW){ sfx('pon'); S.pr++; renderSteps(); renderCalc(); const nx=$('steps').querySelector('.prac .opts')||$('steps').querySelector('.prac .fb.ok'); if(nx) nx.scrollIntoView({block:'nearest',behavior:'smooth'}); }
-        else { b.classList.add('ngpick'); sfx('ng'); fb.textContent='上の問題と同じ考え方で。何算だったかな？'; fb.className='fb ng'; } };
+    const fb=document.createElement('div'); fb.className='fb'+(S.prMsg?' ng':''); fb.innerHTML=S.prMsg?phAll(chunks(S.prMsg)):'';
+    const hintUp=()=>{ S.prL=(S.prL||0)+1; S.prMsg=pracHint(k,i,x,S.prL); renderSteps(); renderCalc(); };
+    ['わり算','かけ算','わからない'].forEach(w=>{ const b=document.createElement('button'); b.className='opt'; b.textContent=w;
+      b.onclick=()=>{ if(w===okW){ sfx('pon'); S.pr++; S.prL=0; S.prMsg=''; renderSteps(); renderCalc(); const nx=$('steps').querySelector('.prac .opts')||$('steps').querySelector('.prac .fb.ok'); if(nx) nx.scrollIntoView({block:'nearest',behavior:'smooth'}); }
+        else { if(w!=='わからない') sfx('ng'); hintUp(); } };
       ch.appendChild(b); });
     d.appendChild(ch); d.appendChild(fb);
   });
@@ -588,10 +613,15 @@ function renderCalc(){
   const F=Z(P.F),A=Z(P.A),p=Z(P.p);
   const L1=yen?{p:`板${A}枚に　${F}円`,f:`板${A}枚。１枚に${p}円ずつ`,a:`ぜんぶで${F}円。１枚あたり${p}円`}[P.kind]
               :{p:`${A}㎡の板に　${F}Ｎの力`,f:`${A}㎡の板。１㎡に${p}Ｎずつ`,a:`${F}Ｎの力。１㎡あたり${p}Ｎ`}[P.kind];
-  txt(16,34,L1,'lbl',21,'start');
+  if(yen) bandTxt(16,34,'円で考えよう　'+L1,21); else txt(16,34,L1,'lbl',21,'start');
   const areaLbl = P.kind==='a' ? (open?`板　${A}枚`+(yen?'':`（${A}㎡）`):`板　？枚`) : `板　${A}枚`+(yen?'':`（${A}㎡）`);
   txt(16,474,areaLbl,'lbl',19,'start');
   renderOps();
+}
+/* 図の上の色の帯（いつもとちがう図だと気づけるように） */
+function bandTxt(x,y,str,size){
+  el('rect',{x:x-8,y:y-size-5,width:str.length*size+16,height:size+13,rx:10,fill:'var(--band)'});
+  return txt(x,y,str,'lbl',size,'start');
 }
 function calloutWords(k,y){
   if(k==='p') return [y?'１枚あたり＝板１枚分の金額（円）':'圧力＝１㎡あたりの力の大きさ（Ｎ）','これを求めるということ'];
@@ -624,6 +654,7 @@ function renderPracFig(){
     el('polygon',{points:pl([a0,b0,cc,d0]),fill:'var(--ghost)',stroke:'var(--wood-d)','stroke-width':2,'stroke-dasharray':'7 5'},root);
     txt((cc[0]+d0[0])/2,d0[1]-10,'１㎡','lbl',17,'middle',root);
     const s=Math.sqrt(A);
+    if(k!=='a'&&(S.prL||0)>=1){ [[s,0],[0,s],[s,s]].forEach(([u0,v0],j)=>{ el('polygon',{points:pl([G.Pt(u0,v0),G.Pt(u0+s,v0),G.Pt(u0+s,v0+s),G.Pt(u0,v0+s)]),fill:'none',stroke:'var(--wood-d)','stroke-width':2,'stroke-dasharray':'5 4'},root); const c=j===2?G.Pt(u0+s*.25,v0+s*.3):G.Pt(u0+s*.78,v0+s*.45); txt(c[0],c[1],Z(j+2),'lbl',16,'middle',root); }); const c0=G.Pt(s*.5,s*.3); }
     if(k!=='a'){ drawSlab(G,0,0,s,s,root); bArrow(G.Pt(s/2,s/2),lbF,false); }
     else { const m=G.Pt(1.65,.45); bArrow(m,lbF,false); txt(m[0],m[1]+G.th+20,'？㎡','lbl',18,'middle',root); }
     c1=G.Pt(k==='a'?.5:.78,k==='a'?.5:.78); sArrow(c1,lbP);
@@ -636,7 +667,7 @@ function renderPracFig(){
   const [w1,w2]=calloutWords(k,false), sx0=Math.min(Math.max(16,lx-24),624-w1.length*19);
   txt(sx0,70,w1,'lbl',19,'start'); txt(sx0,96,w2,'lbl',19,'start');
   const L1={p:`${fmt(A)}㎡の板に　${fmt(F)}Ｎの力`,f:`${fmt(A)}㎡の板。１㎡に${fmt(p)}Ｎずつ`,a:`${fmt(F)}Ｎの力。１㎡あたり${fmt(p)}Ｎ`}[k];
-  txt(16,34,`例題（${Z(i+1)}）　`+L1,'lbl',21,'start');
+  bandTxt(16,34,`例題（${Z(i+1)}）の図　`+L1,21);
   $('calcOps').innerHTML='<span class="msg">例題の図。右で何算か選ぼう</span>';
 }
 function drawSample(val){
@@ -677,35 +708,61 @@ function renderOps(){
   const add=(t,cls,fn)=>{const b=document.createElement('button');b.className=cls;b.textContent=t;b.onclick=fn;o.appendChild(b);return b;};
   const u=U(), open=isOpen();
   const go={p:yen?'１枚ずつに分ける':'１㎡ずつに分ける',f:'全部あつめる',a:`${Z(P.p)}${u}ずつに分ける`}[P.kind];
-  add(open===(P.kind!=='f')?'もとにもどす':go, open===(P.kind!=='f')?'sub':'go',()=>{
-    if(P.kind==='f') S.merged=!S.merged; else S.split=!S.split; sfx('pon'); renderCalc(); });
+  const i2=S.steps.findIndex(s=>s.title==='② 何算？');
+  const bt=add(open===(P.kind!=='f')?'もとにもどす':go, open===(P.kind!=='f')?'sub':'go',()=>{
+    if(P.kind==='f') S.merged=!S.merged; else S.split=!S.split; sfx('pon'); renderSteps(); renderCalc(); });
+  if(open!==(P.kind!=='f')&&S.step===i2&&!S.solved&&!S.figOk) bt.classList.add('glow');   // ②に来たら、図のボタンを光らせる
   const m=document.createElement('span'); m.className='msg';
   const done=open===(P.kind!=='f');
   m.textContent=done?{p:`${Z(P.A)}枚に分かれた。１枚分の矢印は何${u}？`,f:`${Z(P.A)}枚分の矢印を、１本にあつめた。`,a:`${Z(P.p)}${u}ずつに分けたら、板は何枚？`}[P.kind]:'';
   o.appendChild(m);
   // 図を動かし終わったら、その場で「何算？」をきく。わからなければ円と枚で考えなおす
   if(done){
-    const i2=S.steps.findIndex(s=>s.title==='② 何算？'), s2=S.steps[i2].items[0];
-    const okW=s2.opts.find(x=>x[1])[0];
+    const s2=S.steps[i2].items[0], okW=s2.opts.find(x=>x[1])[0];
     const q=document.createElement('div'); q.className='figask'+(S.justOpened?' late':'');
-    if(S.solved||S.figOk||S.step>i2){ q.innerHTML=`<span class="msg">何算？　→　${okW}算</span>`; }
+    const nm=document.createElement('span'); nm.className='msg ngm'; nm.innerHTML=S.figMsg?phAll(chunks(S.figMsg)):'';
+    const btn=(t,fn)=>{ const b=document.createElement('button'); b.className='opt'; b.textContent=t; b.onclick=fn; q.appendChild(b); return b; };
+    const again=()=>{ S.justOpened=false; renderOps(); };
+    if(S.figWhy){   // 当てずっぽうで正解したかもしれないので、理由を１つ聞く
+      m.style.display='none';
+      q.insertAdjacentHTML('beforeend',`<span class="msg">なぜ ${okW}算？</span>`);
+      whyOpts(P.kind).forEach(([t,ok])=>btn(t,()=>{ if(ok){ sfx('ok'); S.figWhy=false; S.figMsg=''; renderSteps(); again(); }
+        else { sfx('ng'); S.figMsg=figHint(3); again(); } }));
+    }
+    else if(S.solved||S.figOk||S.step>i2){ q.innerHTML=`<span class="msg">何算？　→　${okW}算</span>`; }
     else{
       m.style.display='none';   // 聞いている間は「何算？」だけを真ん中に出す
       q.insertAdjacentHTML('beforeend','<span class="msg">何算？</span>');
-      const nm=document.createElement('span'); nm.className='msg ngm';
-      s2.opts.forEach(([w,ok])=>{ const b=document.createElement('button'); b.className='opt'; b.textContent=w+'算';
-        b.onclick=()=>{ if(ok){ sfx('pon'); S.figOk=true; S.justOpened=false; if(S.step===i2){S.step++;S.item=0;S.msg='';} renderSteps(); renderOps(); }
-          else { b.classList.add('ngpick'); sfx('ng'); nm.textContent=s2.ng; } };
-        q.appendChild(b); });
-      if(!yen){ const b=document.createElement('button'); b.className='opt'; b.textContent='わからない'; b.onclick=toYen; q.appendChild(b); }
-      q.appendChild(nm);
+      s2.opts.forEach(([w,ok])=>btn(w+'算',()=>{
+        if(ok){ sfx('pon'); S.figOk=true; S.figWhy=(S.figL||0)>0; S.figMsg=''; renderSteps(); again(); }
+        else { sfx('ng'); S.figL=(S.figL||0)+1; S.figMsg=figHint(S.figL); again(); } }));
+      btn('わからない',()=>{
+        if(!yen){ S.figL=Math.max(S.figL||0,1); toYen(); S.figMsg='円にかえたよ。'+qText(); again(); }
+        else { S.figL=(S.figL||0)+1; S.figMsg=figHint(Math.max(2,S.figL)); again(); } });
     }
+    q.appendChild(nm);
     o.appendChild(q);
   }
 }
+/* 何算のヒント（まちがえる・わからないのたびに１段ずつ） */
+function figHint(L){
+  const u=U(), F=Z(P.F), A=Z(P.A), p=Z(P.p), k=P.kind;
+  if(L<=1) return S.steps.find(s=>s.title==='② 何算？').items[0].ng;
+  if(L===2) return {p:`${F}${u}を、${A}人で同じだけ分けると、１人分は？　同じだけ分けるのは何算？`,
+                    f:`１人${p}${u}ずつ、${A}人分あつめると？　同じ数をいくつもあつめるのは何算？`,
+                    a:`${F}${u}を、１人${p}${u}ずつ配ると、何人に配れる？　同じ大きさずつ分けるのは何算？`}[k];
+  return {p:`図を見よう。１本の矢印（${F}${u}）が、${A}本に分かれたね。同じだけ分けるのは、わり算。`,
+          f:`図を見よう。${p}${u}の矢印${A}本を、１本にあつめたね。${p}${u}が${A}こ分は、かけ算。`,
+          a:`図を見よう。${F}${u}の矢印を、${p}${u}ずつに分けたね。同じ大きさずつ分けるのは、わり算。`}[k];
+}
+function whyOpts(k){
+  return {p:[['ぜんぶあつめるから',0],['同じだけ分けるから',1]],
+          f:[['同じ数をいくつもあつめるから',1],['同じだけ分けるから',0]],
+          a:[['ぜんぶあつめるから',0],['同じ大きさずつ分けるから',1]]}[k];
+}
 /* 「わからない」→ 同じ数のまま、円と枚の話にかえる（図と段の進みぐあいはそのまま） */
 function toYen(){
-  const keep={step:S.step,item:S.item,split:S.split,merged:S.merged,prev:S.prev,wasOpen:S.wasOpen};
+  const keep={step:S.step,item:S.item,split:S.split,merged:S.merged,prev:S.prev,wasOpen:S.wasOpen,figL:S.figL,figMsg:S.figMsg};
   yen=true; setOn('unitTabs','u','yen'); sfx('pon');
   S=newState(); Object.assign(S,keep);
   $('q').innerHTML=phAll(chunks(qText())); renderSteps(); renderCalc();
