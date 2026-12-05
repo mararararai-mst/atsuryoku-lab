@@ -304,37 +304,39 @@ function newState(){
 /* ---------- 段のことば ---------- */
 function buildSteps(){
   const u=U(), F=P.F, A=P.A, p=P.p, k=P.ex?'p':P.kind;
-  const one=yen?'板１枚':'１㎡＝１枚';
-  const O1=[[one,1],['板ぜんぶ',0]];
+  const one=yen?'板１枚':'１㎡';
+  const ALL=yen?'板ぜんぶ':`${P.ex?fmt(A):Z(A)}㎡ぜんぶ`, ONE=yen?'板１枚分':'１㎡分';
+  const O1=[[one,1],[ALL,0]];
   const TERM=yen?'「１枚あたり」':'圧力', AMT=yen?'金額':'力の大きさ';
-  const BOARD=yen?'板':'基準の板';
+  const BOARD=yen?'板':'１㎡';
   const st=[];
   if(P.ex) EX[exI].prep.forEach(pr=>st.push({title:'じゅんび',type:'num',...pr}));
-  const ngAll=`「板ぜんぶ」の${AMT}は${k==='f'?'まだわからない':'もうわかっている'}よ。板１枚分で考えよう。`;
-  const ngN=`${u}は${AMT}の単位。${yen?'板の数':'面積は板の数'}で考えよう。`;
+  const ngAll=`「${ALL}」の${AMT}は${k==='f'?'まだわからない':'もうわかっている'}よ。${ONE}で考えよう。`;
+  const ngN=`${u}は${AMT}の単位。${yen?'板の数':'面積は、１㎡が何こ分か'}で考えよう。`;
+  const NAN=yen?'何枚':'何こ分';
   let s1;
   if(k==='p') s1=[{pre:`${TERM}を求めるということは、「`,post:`の${AMT}」を求めるということ。`,opts:O1,ng:ngAll}];
   else if(k==='f') s1=[
     {pre:`${TERM}が分かっているということは、「`,post:`の${AMT}（${u}）」が分かっているということ。`,opts:O1,ng:ngAll},
-    {pre:`${yen?'板の枚数':'面積'}が分かっているということは、「${BOARD}が`,post:'あるか」が分かっているということ。',opts:[['何枚',1],['何'+u,0]],ng:ngN}];
+    {pre:`${yen?'板の枚数':'面積'}が分かっているということは、「${BOARD}が`,post:'あるか」が分かっているということ。',opts:[[NAN,1],['何'+u,0]],ng:ngN}];
   else s1=[
     {pre:`${TERM}が分かっているということは、「`,post:`の${AMT}（${u}）」が分かっているということ。`,opts:O1,ng:ngAll},
-    {pre:`${yen?'板の枚数':'面積'}を求めるということは、${Z(F)}${u}の中に「${BOARD}が`,post:'入っているか」を考えるということ。',opts:[['何枚',1],['何'+u,0]],ng:ngN}];
+    {pre:`${yen?'板の枚数':'面積'}を求めるということは、${Z(F)}${u}の中に「${yen?'板':'１㎡分の力'}が`,post:'入っているか」を考えるということ。',opts:[[NAN,1],['何'+u,0]],ng:ngN}];
   st.push({title:'① 何がわかっている？',type:'fill',items:s1,
     after: yen?'':'<div class="bubble">Ｎ／㎡ は Ｎ／<b>１</b>㎡。<b>１</b>が隠れている！</div>'});
   const FA=P.ex?fmt(A):Z(A), FF=P.ex?fmt(F):Z(F);
   let s2, op, opHint;
   if(k==='p'){ op='÷';
-    s2={pre:`今、${FA}枚分の板で${FF}${u}なので、１枚分の${AMT}を求めるときは`,post:'算をする。',opts:[['わり',1],['かけ',0]],
-        ng:`かけると${fmt(F*A)}${u}。板１枚分が、ぜんぶより大きくなる？`};
-    opHint=P.ex?'':`図の「${yen?'１枚ずつに分ける':'１㎡ずつに分ける'}」をおすと、${Z(F)}${u}の矢印が板１枚ずつに分かれるよ。`; }
+    s2={pre:yen?`今、${FA}枚分の板で${FF}${u}なので、１枚分の${AMT}を求めるときは`:`今、${FA}㎡で${FF}${u}なので、１㎡分の${AMT}を求めるときは`,post:'算をする。',opts:[['わり',1],['かけ',0]],
+        ng:`かけると${fmt(F*A)}${u}。${ONE}が、ぜんぶより大きくなる？`};
+    opHint=P.ex?'':`図の「${yen?'１枚ずつに分ける':'１㎡ずつに分ける'}」をおすと、${Z(F)}${u}の矢印が${yen?'板１枚':'１㎡'}ずつに分かれるよ。`; }
   else if(k==='f'){ op='×';
-    s2={pre:`１枚分が${Z(p)}${u}で、${BOARD}が${Z(A)}枚あるので`,post:'算をする。',opts:[['わり',0],['かけ',1]],
-        ng:`わると、板ぜんぶの${AMT}が、１枚分より小さくなる？`};
-    opHint='図の「全部あつめる」をおすと、１枚分の矢印が１本にあつまるよ。'; }
+    s2={pre:yen?`１枚分が${Z(p)}${u}で、板が${Z(A)}枚あるので`:`１㎡分が${Z(p)}${u}で、${Z(A)}㎡あるので`,post:'算をする。',opts:[['わり',0],['かけ',1]],
+        ng:`わると、ぜんぶの${AMT}が、${ONE}より小さくなる？`};
+    opHint=`図の「全部あつめる」をおすと、${ONE}の矢印が１本にあつまるよ。`; }
   else { op='÷';
-    s2={pre:`${Z(F)}${u}の中に、${Z(p)}${u}の板が何枚入っているかを考えるので`,post:'算をする。',opts:[['わり',1],['かけ',0]],
-        ng:`かけると${Z(F*p)}。板がそんなに何枚もいる？`};
+    s2={pre:yen?`${Z(F)}${u}の中に、${Z(p)}${u}の板が何枚入っているかを考えるので`:`${Z(F)}${u}の中に、${Z(p)}${u}が何こ分入っているかを考えるので`,post:'算をする。',opts:[['わり',1],['かけ',0]],
+        ng:yen?`かけると${Z(F*p)}。板がそんなに何枚もいる？`:`かけると${Z(F*p)}。そんなに何㎡もいる？`};
     opHint=`図の「${Z(p)}${u}ずつに分ける」をおすと、矢印が${Z(p)}${u}ずつに分かれて、板がならぶよ。`; }
   st.push({title:'② 何算？',type:'fill',items:[s2],after:opHint?`<p class="note">図で確かめよう。${opHint}</p>`:''});
   const UN=yen?{p:'円',f:'円',a:'枚'}:{p:'Ｎ/㎡',f:'Ｎ',a:'㎡'};
@@ -613,8 +615,8 @@ function renderCalc(){
   const F=Z(P.F),A=Z(P.A),p=Z(P.p);
   const L1=yen?{p:`板${A}枚に　${F}円`,f:`板${A}枚。１枚に${p}円ずつ`,a:`ぜんぶで${F}円。１枚あたり${p}円`}[P.kind]
               :{p:`${A}㎡の板に　${F}Ｎの力`,f:`${A}㎡の板。１㎡に${p}Ｎずつ`,a:`${F}Ｎの力。１㎡あたり${p}Ｎ`}[P.kind];
-  if(yen) bandTxt(16,34,'円で考えよう　'+L1,21); else txt(16,34,L1,'lbl',21,'start');
-  const areaLbl = P.kind==='a' ? (open?`板　${A}枚`+(yen?'':`（${A}㎡）`):`板　？枚`) : `板　${A}枚`+(yen?'':`（${A}㎡）`);
+  { let x=16; if(yen){ bandTxt(x,34,'円で考えよう',21); x+=6*21+24; } knownTxt(x,34,L1,21); }
+  const areaLbl = yen ? (P.kind==='a'&&!open?'板　？枚':`板　${A}枚`) : (P.kind==='a'&&!open?'面積　？㎡':`面積　${A}㎡`);
   txt(16,474,areaLbl,'lbl',19,'start');
   renderOps();
 }
@@ -623,9 +625,16 @@ function bandTxt(x,y,str,size){
   el('rect',{x:x-8,y:y-size-5,width:str.length*size+16,height:size+13,rx:10,fill:'var(--band)'});
   return txt(x,y,str,'lbl',size,'start');
 }
+/* 「今わかっていること」の札＋その中身（左上の見出し） */
+function knownTxt(x,y,str,size){
+  const lab='今わかっていること', ls=14, w=lab.length*ls+16;
+  el('rect',{x,y:y-size+1,width:w,height:size+6,rx:8,fill:'var(--ink)'});
+  const t=txt(x+8,y-3,lab,'lbl',ls,'start'); t.style.fill='#fff';
+  return txt(x+w+10,y,str,'lbl',size,'start');
+}
 function calloutWords(k,y){
   if(k==='p') return [y?'１枚あたり＝板１枚分の金額（円）':'圧力＝１㎡あたりの力の大きさ（Ｎ）','これを求めるということ'];
-  return [y?'１枚分＝板１枚分の金額（円）':'１枚分＝１㎡にかかる力（Ｎ）', y?'これが１枚あたり。わかっている':'これが圧力。わかっている'];
+  return [y?'１枚分＝板１枚分の金額（円）':'１㎡分＝１㎡にかかる力（Ｎ）', y?'これが１枚あたり。わかっている':'これが圧力。わかっている'];
 }
 /* 例題３問の図（動かさない１枚の図）。小数の面積は１㎡の板をうすく出して、その中に小さい板 */
 function renderPracFig(){
@@ -648,7 +657,7 @@ function renderPracFig(){
     bArrow(G.cx, lbF, k!=='a');
     order.forEach(t=>{ const T=G.tile(t); sArrow(G.Pt(T.u0+.5,T.v0+.5), lbP); });
     const T0=G.tile(0); c1=G.Pt(T0.u0+.5,T0.v0+.5);
-    txt(16,474,k==='a'?'板　？枚':`板　${Z(A)}枚（${Z(A)}㎡）`,'lbl',19,'start');
+    txt(16,474,k==='a'?'面積　？㎡':`面積　${Z(A)}㎡`,'lbl',19,'start');
   }else{
     const a0=G.Pt(0,0),b0=G.Pt(1,0),cc=G.Pt(1,1),d0=G.Pt(0,1);
     el('polygon',{points:pl([a0,b0,cc,d0]),fill:'var(--ghost)',stroke:'var(--wood-d)','stroke-width':2,'stroke-dasharray':'7 5'},root);
@@ -658,7 +667,7 @@ function renderPracFig(){
     if(k!=='a'){ drawSlab(G,0,0,s,s,root); bArrow(G.Pt(s/2,s/2),lbF,false); }
     else { const m=G.Pt(1.65,.45); bArrow(m,lbF,false); txt(m[0],m[1]+G.th+20,'？㎡','lbl',18,'middle',root); }
     c1=G.Pt(k==='a'?.5:.78,k==='a'?.5:.78); sArrow(c1,lbP);
-    txt(16,474,k==='a'?'板　？㎡':`板　${fmt(A)}㎡`,'lbl',19,'start');
+    txt(16,474,k==='a'?'面積　？㎡':`面積　${fmt(A)}㎡`,'lbl',19,'start');
   }
   // 吹き出し（１㎡あたり）
   const lx=c1[0]+(frac&&k==='a'?-90:0), ly=c1[1]-AL-8-(small?16:20);
@@ -667,7 +676,7 @@ function renderPracFig(){
   const [w1,w2]=calloutWords(k,false), sx0=Math.min(Math.max(16,lx-24),624-w1.length*19);
   txt(sx0,70,w1,'lbl',19,'start'); txt(sx0,96,w2,'lbl',19,'start');
   const L1={p:`${fmt(A)}㎡の板に　${fmt(F)}Ｎの力`,f:`${fmt(A)}㎡の板。１㎡に${fmt(p)}Ｎずつ`,a:`${fmt(F)}Ｎの力。１㎡あたり${fmt(p)}Ｎ`}[k];
-  bandTxt(16,34,`例題（${Z(i+1)}）の図　`+L1,21);
+  bandTxt(16,34,`例題（${Z(i+1)}）`,21); knownTxt(16+5*21+24,34,L1,19);
   $('calcOps').innerHTML='<span class="msg">例題の図。右で何算か選ぼう</span>';
 }
 function drawSample(val){
@@ -688,19 +697,19 @@ function renderExFig(){
     const [fu,fv]=e.frac;
     const a=G.Pt(0,0),b=G.Pt(1,0),c=G.Pt(1,1),d=G.Pt(0,1);
     el('polygon',{points:pl([a,b,c,d]),fill:'var(--ghost)'});
-    txt((c[0]+d[0])/2,d[1]-10,'１㎡（基準の板１枚）','lbl',16);
+    txt((c[0]+d[0])/2,d[1]-10,'１㎡','lbl',16);
     drawSlab(G,0,0,fu,fv,cur);
     const m=G.Pt(fu/2,0);
     txt(m[0],m[1]+G.th+24,S.knownA?fmt(P.A)+'㎡':e.size,'lbl',18);
     tip=G.Pt(fu/2,fv/2);
   }else{
     for(let row=G.r-1;row>=0;row--) for(let col=0;col<G.c;col++){const t=row*G.c+col; if(t>=P.A) continue; const T=G.tile(t); drawSlab(G,T.u0,T.v0,1,1,cur,Z(t+1));}
-    txt(16,474,S.knownA?`面積　${Z(P.A)}㎡＝板${Z(P.A)}枚`:`底面　${e.size}`,'lbl',19,'start');
+    txt(16,474,S.knownA?`面積　${Z(P.A)}㎡`:`底面　${e.size}`,'lbl',19,'start');
     tip=G.cx;
   }
   arrow(tip[0],Math.min(110,tip[1]-150),tip[1]-6,38);
   txt(tip[0]+34,Math.min(110,tip[1]-150)+44,S.knownF?fmt(P.F)+u:'？'+u,'flbl',30,'start');
-  txt(16,34,S.knownF?`力　${fmt(P.F)}${u}`:`質量　${e.mass}`,'lbl',21,'start');
+  knownTxt(16,34,(S.knownF?`力　${fmt(P.F)}${u}`:`質量　${e.mass}`)+'　'+(S.knownA?`面積　${fmt(P.A)}㎡`:`底面　${e.size}`),21);
   $('calcOps').innerHTML='';
 }
 function renderOps(){
@@ -714,7 +723,8 @@ function renderOps(){
   if(open!==(P.kind!=='f')&&S.step===i2&&!S.solved&&!S.figOk) bt.classList.add('glow');   // ②に来たら、図のボタンを光らせる
   const m=document.createElement('span'); m.className='msg';
   const done=open===(P.kind!=='f');
-  m.textContent=done?{p:`${Z(P.A)}枚に分かれた。１枚分の矢印は何${u}？`,f:`${Z(P.A)}枚分の矢印を、１本にあつめた。`,a:`${Z(P.p)}${u}ずつに分けたら、板は何枚？`}[P.kind]:'';
+  m.textContent=!done?'':yen?{p:`${Z(P.A)}枚に分かれた。１枚分の矢印は何${u}？`,f:`${Z(P.A)}枚分の矢印を、１本にあつめた。`,a:`${Z(P.p)}${u}ずつに分けたら、板は何枚？`}[P.kind]
+                           :{p:`１㎡ずつに分かれた。１㎡分の矢印は何Ｎ？`,f:`${Z(P.A)}㎡分の矢印を、１本にあつめた。`,a:`${Z(P.p)}Ｎずつに分けたら、何㎡？`}[P.kind];
   o.appendChild(m);
   // 図を動かし終わったら、その場で「何算？」をきく。わからなければ円と枚で考えなおす
   if(done){
@@ -762,10 +772,13 @@ function whyOpts(k){
 }
 /* 「わからない」→ 同じ数のまま、円と枚の話にかえる（図と段の進みぐあいはそのまま） */
 function toYen(){
-  const keep={step:S.step,item:S.item,split:S.split,merged:S.merged,prev:S.prev,wasOpen:S.wasOpen,figL:S.figL,figMsg:S.figMsg};
+  const keep={step:S.step,item:S.item,figL:S.figL,figMsg:S.figMsg};
   yen=true; setOn('unitTabs','u','yen'); sfx('pon');
-  S=newState(); Object.assign(S,keep);
+  S=newState(); Object.assign(S,keep);   // 図ははじめの形（板１枚に大きな矢印）にもどす
   $('q').innerHTML=phAll(chunks(qText())); renderSteps(); renderCalc();
+  const me=S;
+  setTimeout(()=>{ if(S!==me) return;   // 少し見せてから、同じ動き（分ける／あつめる）を円と枚でもう一度
+    if(P.kind==='f') S.merged=true; else S.split=true; sfx('pon'); renderSteps(); renderCalc(); },1200);
 }
 
 /* ---------- 問題の読みこみ ---------- */
