@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>圧力ラボ｜中２理科・圧力と大気圧</title>
+<title>圧力トレーニングジム｜中２理科・圧力と大気圧</title>
 <meta name="description" content="１㎡＝板１枚。力の矢印を板１枚ずつに分けて、圧力・力・面積の求め方を図で確かめる。スポンジのしずみ方、大気圧、体験コーナーも動かして考える中２理科「圧力と大気圧」の教材。">
-<meta property="og:title" content="圧力ラボ｜１㎡あたりの力を、板で見る">
+<meta property="og:title" content="圧力トレーニングジム｜１㎡あたりの力を、板で見る">
 <meta property="og:description" content="圧力・力・面積の求め方／しずみ方／大気圧／体験コーナー。中２理科 教科書p.172-176。">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M38 6h24v46h18L50 94 20 52h18z' fill='%23e0353f'/></svg>">
@@ -80,6 +80,14 @@ button:disabled{opacity:.45;cursor:default}
 @media (max-width:520px){.sent{font-size:16px}}
 body{word-break:auto-phrase}
 .step.done .sent{font-size:15px;line-height:1.6;color:var(--sub)}
+/* 求め方：左の図を少しせまく、右の考え方を少し広く。右の字を一回り大きく（12-07） */
+#s-calc .stage{flex:1.35}
+#s-calc .side{min-width:340px}
+#s-calc .sent{font-size:19px}
+#s-calc .step.done .sent{font-size:17px}
+#s-calc .stitle{font-size:16px}
+@media (max-width:520px){#s-calc .sent{font-size:16px}#s-calc .step.done .sent{font-size:15px}}
+@media (max-width:760px){#s-calc .side{min-width:0}}
 .blank{display:inline-block;min-width:5em;border-bottom:3px solid var(--ink);text-align:center;font-family:"Zen Maru Gothic";font-weight:900;padding:0 4px}
 .blank.fill{color:var(--go);border-bottom-color:var(--go)}
 .opts{display:flex;gap:8px;flex-wrap:wrap}
@@ -124,7 +132,7 @@ input[type=range]{width:100%;accent-color:var(--go)}
 @media (max-width:760px){
   .screen{flex-direction:column}
   .side{min-width:0;max-height:none}
-  .stage svg{max-height:none}
+  .stage svg{max-height:none;flex:none;height:auto}   /* たて並びのとき、図が横はばに合わせた高さになる（つぶれない） */
   header h1{font-size:21px}
   header .tabs{margin-left:0}
 }
@@ -132,7 +140,7 @@ input[type=range]{width:100%;accent-color:var(--go)}
 </head>
 <body>
 <header>
-  <h1>圧力ラボ</h1><span class="pg">中２　教科書ｐ.１７２〜１７６</span>
+  <h1>圧力トレーニングジム</h1>
   <div class="tabs" id="mainTabs">
     <button class="tab on" data-s="calc">求め方</button>
     <button class="tab" data-s="sponge">しずみ方</button>
@@ -149,7 +157,7 @@ input[type=range]{width:100%;accent-color:var(--go)}
         <button class="tab sm on" data-k="p">① 圧力</button>
         <button class="tab sm" data-k="f">② 力</button>
         <button class="tab sm" data-k="a">③ 面積</button>
-        <button class="tab sm" data-k="ex">例題</button>
+        <button class="tab sm" data-k="qz">何算クイズ</button>
       </div>
       <div class="tabs" id="exTabs" style="display:none"></div>
       <div class="qline"><div class="qlab">問題</div><p class="q" id="q"></p></div>
@@ -158,7 +166,7 @@ input[type=range]{width:100%;accent-color:var(--go)}
     <div class="ops" id="calcOps"></div>
   </div>
   <div class="side">
-    <div class="row" style="align-items:center;gap:12px;flex-wrap:wrap">
+    <div class="row" id="thinkRow" style="align-items:center;gap:12px;flex-wrap:wrap">
       <div class="qlab sub" style="align-self:center">考え方</div>
       <span id="unitRow" style="display:flex;align-items:center;gap:6px">
         <span class="lab" style="margin:0">力を</span>
@@ -257,7 +265,9 @@ function setOn(container,attr,val){document.querySelectorAll(`#${container} .tab
 /* ===== 効果音 ===== */
 let ac=null;
 function tone(f,d,t,v,dl){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t||'sine';o.frequency.value=f;const s=ac.currentTime+(dl||0);g.gain.setValueAtTime(v||.08,s);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+d);}catch(e){}}
-function sfx(n){if(n==='ok'){tone(660,.18);tone(880,.25,'sine',.08,.12);}else if(n==='ng'){tone(220,.22,'triangle',.07);}else if(n==='pon'){tone(330,.12,'sine',.07);}else tone(520,.1,'sine',.05);}
+const SE_OK=new Audio('sfx/se_correct.mp3'); SE_OK.preload='auto';   // 正解の音（効果音ラボ「クイズ正解2」。新井さんが聴き比べで選んだ共通の音）
+function playOk(){ try{ const a=SE_OK.cloneNode(); a.volume=.7; a.play().catch(()=>{tone(660,.18);tone(880,.25,'sine',.08,.12);}); }catch(e){} }
+function sfx(n){if(n==='ok'){playOk();}else if(n==='ng'){tone(220,.22,'triangle',.07);}else if(n==='pon'){tone(330,.12,'sine',.07);}else tone(520,.1,'sine',.05);}
 
 /* ===== 画面切りかえ ===== */
 document.querySelectorAll('#mainTabs .tab').forEach(b=>b.onclick=()=>{
@@ -286,6 +296,12 @@ const EX=[
     {k:'F',q:'質量３㎏の物体にはたらく重力は何Ｎ？',hint:'３㎏＝３０００ｇ。質量１００ｇで約１Ｎ。',ans:30,u:'Ｎ'}]},
 ];
 let kind='p', P=null, yen=false, exI=0, S=null;
+/* 何算クイズ：問題と図だけで、何算かを当てる（答えは出さない）。
+   圧力・力・面積をまぜる。整数／答えが小数／小数の面積（０.２５㎡＝１㎡の４分の１。ヒントの図がこの形） */
+const QZ=[{k:'p',x:{F:120,A:4}},{k:'f',x:{p:30,A:3}},{k:'a',x:{F:90,p:15}},
+          {k:'f',x:{p:1.5,A:6}},{k:'p',x:{F:15,A:6}},{k:'a',x:{F:12,p:8}},
+          {k:'a',x:{F:6,p:24}},{k:'p',x:{F:3,A:.25}},{k:'f',x:{p:20,A:.25}}];
+let QS={i:0,L:0,msg:'',ok:false,first:0,miss:false};
 const U=()=>yen?'円':'Ｎ';
 const fmt=x=>Z(String(Math.round(x*1000)/1000));
 const near=(a,b)=>Math.abs(a-b)<1e-6;
@@ -387,6 +403,7 @@ function sentHTML(pre,blank,post){
 }
 function renderSteps(){
   const box=$('steps'); box.innerHTML='';
+  if(P.qz) return renderQuiz(box);
   // 図の下で何算か答えたら（なぜ？まで）、右の②は自動で埋める
   if(!P.ex&&S.figOk&&!S.figWhy){ const i2=S.steps.findIndex(s=>s.title==='② 何算？'); if(S.step===i2){S.step++;S.item=0;S.msg='';} }
   S.steps.forEach((st,si)=>{
@@ -408,7 +425,7 @@ function renderSteps(){
         else if(!filled){
           const ch=document.createElement('div'); ch.className='opts';
           it.opts.forEach(o=>{const b=document.createElement('button');b.className='opt';b.textContent=o[0];
-            b.onclick=()=>{ if(o[1]){ sfx('pon'); S.msg=''; S.item++; if(S.item>=st.items.length){S.step++;S.item=0;} renderSteps(); }
+            b.onclick=()=>{ if(o[1]){ sfx('ok'); S.msg=''; S.item++; if(S.item>=st.items.length){S.step++;S.item=0;} renderSteps(); }
               else { b.classList.add('ngpick'); sfx('ng'); setMsg(it.ng,false); } };
             ch.appendChild(b);});
           d.appendChild(ch);
@@ -424,7 +441,7 @@ function renderSteps(){
         r.innerHTML=`<input inputmode="decimal" autocomplete="off" aria-label="答え"><span class="unit">${st.u}</span><button class="go">たしかめる</button><button class="sub">ヒント</button>`;
         const inp=r.querySelector('input');
         const ok=()=>{const v=parseFloat(H(inp.value)); if(isNaN(v)){setMsg('数を入れてね',false);return;}
-          if(near(v,st.ans)){ sfx('pon'); S.msg=''; if(st.k==='F')S.knownF=true; else S.knownA=true; S.step++; renderSteps(); renderCalc(); }
+          if(near(v,st.ans)){ sfx('ok'); S.msg=''; if(st.k==='F')S.knownF=true; else S.knownA=true; S.step++; renderSteps(); renderCalc(); }
           else { sfx('ng'); setMsg('まだちがうよ。'+(S.hintShown?'':'ヒントを見てみよう。'),false); } };
         r.querySelector('.go').onclick=ok; inp.addEventListener('keydown',e=>{if(e.key==='Enter')ok();});
         r.querySelector('.sub').onclick=()=>{S.hintShown=true; if(!d.querySelector('.hint')) d.insertAdjacentHTML('beforeend',`<div class="hint">${st.hint}</div>`);};
@@ -463,7 +480,7 @@ function renderSteps(){
   });
   if(S.solved){ const s=document.createElement('div'); s.className='sum'; s.innerHTML=sumText(); box.appendChild(s); }
   if(S.solved&&!P.ex) renderPractice(box);
-  if(!P.ex&&!(S.solved&&(S.pr||0)<PRAC[P.kind].length)){ S.justOpened=false; renderOps(); }   // ボタンの光り方を段に合わせる
+  if(!P.ex&&!P.qz&&!(S.solved&&(S.pr||0)<PRAC[P.kind].length)){ S.justOpened=false; renderOps(); }   // ボタンの光り方を段に合わせる
 }
 /* ---------- 求め方がわかったら、すぐに例題を３問
    （１）整数　（２）答えが小数（10÷4＝2.5）　（３）小数の面積（10÷0.25＝40） ---------- */
@@ -491,7 +508,7 @@ function pracHint(k,i,x,L){
 function renderPractice(box){
   const k=P.kind, list=PRAC[k]; S.pr=S.pr||0;
   const d=document.createElement('div'); d.className='step prac';
-  d.innerHTML='<div class="stitle">例題　３問　何算？　（左の図も見よう）</div>';
+  d.innerHTML='<div class="stitle">何算クイズ　３問　（左の図も見よう）</div>';
   list.forEach((x,i)=>{
     if(i>S.pr) return;
     const Q=pracQ(k,x), done=i<S.pr;
@@ -503,7 +520,7 @@ function renderPractice(box){
     const fb=document.createElement('div'); fb.className='fb'+(S.prMsg?' ng':''); fb.innerHTML=S.prMsg?phAll(chunks(S.prMsg)):'';
     const hintUp=()=>{ S.prL=(S.prL||0)+1; S.prMsg=pracHint(k,i,x,S.prL); renderSteps(); renderCalc(); };
     ['わり算','かけ算','わからない'].forEach(w=>{ const b=document.createElement('button'); b.className='opt'; b.textContent=w;
-      b.onclick=()=>{ if(w===okW){ sfx('pon'); S.pr++; S.prL=0; S.prMsg=''; renderSteps(); renderCalc(); const nx=$('steps').querySelector('.prac .opts')||$('steps').querySelector('.prac .fb.ok'); if(nx) nx.scrollIntoView({block:'nearest',behavior:'smooth'}); }
+      b.onclick=()=>{ if(w===okW){ sfx('ok'); S.pr++; S.prL=0; S.prMsg=''; renderSteps(); renderCalc(); const nx=$('steps').querySelector('.prac .opts')||$('steps').querySelector('.prac .fb.ok'); if(nx) nx.scrollIntoView({block:'nearest',behavior:'smooth'}); }
         else { if(w!=='わからない') sfx('ng'); hintUp(); } };
       ch.appendChild(b); });
     d.appendChild(ch); d.appendChild(fb);
@@ -570,6 +587,7 @@ function goLabel(){ const u=U(); if(P.kind==='f') return S.fst===0?(yen?'１枚�
 function renderCalc(){
   cur=$('svg'); cur.innerHTML='';
   if(P.ex) return renderExFig();
+  if(P.qz){ S.prL=QS.L; return renderPracFig({k:P.kind,x:QZ[QS.i].x,lab:`（${Z(QS.i+1)}）`,msg:'右で、何算か選ぼう',noCall:QS.L<1&&!QS.ok}); }
   if(S.solved&&(S.pr||0)<PRAC[P.kind].length) return renderPracFig();   // 例題３問のあいだは、例題の図
   const u=U(), open=isOpen();
   const Gs=geoFor(.32), Gj=geoFor(0), G=open?Gs:Gj;
@@ -667,7 +685,7 @@ function calloutWords(k,y){
 }
 /* 例題３問の図（動かさない１枚の図）。小数の面積は１㎡の板をうすく出して、その中に小さい板 */
 function renderPracFig(){
-  const k=P.kind, i=S.pr||0, x=PRAC[k][i], u='Ｎ';
+  const o=arguments[0]||{}, k=o.k||P.kind, i=S.pr||0, x=o.x||PRAC[k][i], u='Ｎ';
   const F=x.F??x.p*x.A, A=x.A??x.F/x.p, p=x.p??x.F/x.A, frac=A<1;
   const G=geoFor(frac?0:.32,A), root=el('g',{transform:frac&&k==='a'?'translate(-90,0)':''});
   const W=frac?(k==='a'?2.1:1):(G.c*1.32-.32), D=frac?1:(G.r*1.32-.32);
@@ -698,16 +716,19 @@ function renderPracFig(){
     c1=G.Pt(k==='a'?.5:.78,k==='a'?.5:.78); sArrow(c1,lbP);
     txt(320,500,k==='a'?'面積　？㎡':`面積　${fmt(A)}㎡`,'lbl',19,'middle');
   }
-  // 吹き出し（１㎡あたり）
+  // 吹き出し（１㎡あたり）。クイズでは、まちがえたあとのヒントとして出す
+  if(!o.noCall){
   const lx=c1[0]+(frac&&k==='a'?-90:0), ly=c1[1]-AL-8-(small?16:20);
   el('line',{x1:lx,y1:104,x2:lx,y2:ly-6,stroke:'var(--ink)','stroke-width':2.5});
   el('circle',{cx:lx,cy:ly-6,r:4,fill:'var(--ink)'});
   const [w1,w2]=calloutWords(k,false), sx0=Math.min(Math.max(16,lx-24),624-w1.length*19);
   txt(sx0,70,w1,'lbl',19,'start'); txt(sx0,96,w2,'lbl',19,'start');
+  }
   const L1={p:`${fmt(A)}㎡の板に　${fmt(F)}Ｎの力`,f:`${fmt(A)}㎡の板。１㎡に${fmt(p)}Ｎずつ`,a:`${fmt(F)}Ｎの力。１㎡あたり${fmt(p)}Ｎ`}[k];
-  bandTxt(16,34,`例題（${Z(i+1)}）の図`,21);
-  $('q').innerHTML=phAll(chunks(`例題（${Z(i+1)}）　`+pracQ(k,x).q));   // 上の問題文も例題にかえる
-  $('calcOps').innerHTML='<span class="msg">例題の図。右で何算か選ぼう</span>';
+  const lab=o.lab||`クイズ（${Z(i+1)}）`;
+  bandTxt(16,34,`${lab}の図`,21);
+  $('q').innerHTML=wrapPh(`${lab}　`)+phAll(chunks(pracQ(k,x).q));   // 上の問題文も例題にかえる
+  $('calcOps').innerHTML=`<span class="msg">${o.msg||'右で、何算か選ぼう'}</span>`;
 }
 function drawSample(val){
   const g=el('g',{transform:'translate(518,92) scale(1.15)'});
@@ -778,7 +799,7 @@ function figAsk(){
   }else{
     q.insertAdjacentHTML('beforeend','<span class="msg">何算？</span>');
     s2.opts.forEach(([w,ok])=>btn(w+'算',()=>{
-      if(ok){ sfx('pon'); S.figOk=true; S.figWhy=(S.figL||0)>0; S.figMsg=''; again(); }
+      if(ok){ sfx('ok'); S.figOk=true; S.figWhy=(S.figL||0)>0; S.figMsg=''; again(); }
       else { sfx('ng'); S.figL=(S.figL||0)+1; S.figMsg=figHint(S.figL); again(); } }));
     btn('わからない',()=>{
       if(!yen){ S.figL=Math.max(S.figL||0,1); toYen(); S.figMsg='円にかえたよ。'+qText(); again(); }
@@ -819,17 +840,47 @@ function toYen(){
 /* ---------- 問題の読みこみ ---------- */
 function loadCalc(k,first){
   kind=k;
-  if(k==='ex'){ const e=EX[exI]; P={ex:true,kind:'p',F:e.F,A:e.A,p:e.F/e.A}; }
+  if(k==='qz'){ if(first) QS={i:0,L:0,msg:'',ok:false,first:0,miss:false}; const q=QZ[QS.i], x=q.x;
+    P={qz:true,kind:q.k,F:x.F??x.p*x.A,A:x.A??x.F/x.p,p:x.p??x.F/x.A}; yen=false; setOn('unitTabs','u','n'); }
+  else if(k==='ex'){ const e=EX[exI]; P={ex:true,kind:'p',F:e.F,A:e.A,p:e.F/e.A}; }
   else P=first?{...FIRST[k]}:rnd(k);
   if(k==='ex') yen=false;
   setOn('calcTabs','k',k);
   $('exTabs').style.display=k==='ex'?'':'none';
   $('unitRow').style.display=k==='ex'?'none':'flex';
+  $('thinkRow').style.display=k==='qz'?'none':'flex';   // クイズは考え方の切りかえを出さない
+  $('nextBtn').parentElement.style.display=k==='qz'?'none':'';
   $('nextBtn').textContent=k==='ex'?'つぎの例題':'べつの数で';
   setOn('exTabs','v',exI);
   S=newState();
-  $('q').innerHTML=phAll(chunks(qText()));
+  if(k!=='qz') $('q').innerHTML=phAll(chunks(qText()));
   renderSteps(); renderCalc();
+}
+/* 何算クイズの右がわ：何算？の選択肢・ヒント・つぎへ */
+function renderQuiz(box){
+  const q=QZ[QS.i], k=q.k, x=q.x, Q=pracQ(k,x), okW=Q.op==='×'?'かけ算':'わり算', n=QZ.length;
+  const A=x.A??x.F/x.p;
+  const d=document.createElement('div'); d.className='step prac';
+  d.innerHTML=`<div class="stitle">何算クイズ　${Z(QS.i+1)}／${Z(n)}問</div><p class="sent">左の問題は、何算？</p>`;
+  if(QS.ok){
+    d.insertAdjacentHTML('beforeend',`<p class="sent">何算？　→　<span class="blank fill">${okW}</span></p><div class="fb ok">正解！</div>`);
+    const b=document.createElement('button'); b.className='go'; b.textContent=QS.i+1<n?'つぎの問題':'結果を見る';
+    b.onclick=()=>{ if(QS.i+1<n){ QS.i++; QS.L=0; QS.msg=''; QS.ok=false; QS.miss=false; loadCalc('qz'); } else { QS.ok=false; QS.done=true; renderSteps(); } };
+    d.appendChild(b); box.appendChild(d); setTimeout(()=>b.scrollIntoView({block:'nearest',behavior:'smooth'}),50); return;
+  }
+  if(QS.done){
+    d.innerHTML=`<div class="stitle">何算クイズ　おわり</div><div class="fb ok">${Z(n)}問中、１回で正解　${Z(QS.first)}問</div>`;
+    const b=document.createElement('button'); b.className='go'; b.textContent='はじめから';
+    b.onclick=()=>loadCalc('qz',true); d.appendChild(b); box.appendChild(d); return;
+  }
+  const ch=document.createElement('div'); ch.className='opts';
+  ['わり算','かけ算','わからない'].forEach(w=>{ const b=document.createElement('button'); b.className='opt'; b.textContent=w;
+    b.onclick=()=>{ if(w===okW){ sfx('ok'); if(!QS.miss) QS.first++; QS.ok=true; renderSteps(); }
+      else { if(w!=='わからない') sfx('ng'); QS.miss=true; QS.L++; QS.msg=pracHint(k,A<1?2:0,x,QS.L); renderSteps(); renderCalc(); } };
+    ch.appendChild(b); });
+  d.appendChild(ch);
+  const fb=document.createElement('div'); fb.className='fb'+(QS.msg?' ng':''); fb.innerHTML=QS.msg?phAll(chunks('ヒント：'+QS.msg)):''; d.appendChild(fb);
+  box.appendChild(d);
 }
 function qText(){
   if(P.ex) return EX[exI].q;
@@ -866,7 +917,7 @@ function drawRec(){
   const tb=$('spRec').querySelector('tbody'); tb.innerHTML='';
   sp.rec.slice().sort((a,b)=>a.p-b.p).forEach(r=>{
     const tr=document.createElement('tr');
-    tr.innerHTML=`<td>${Z(r.A)}㎠（${Z(r.A)}枚）</td><td>${Z(r.F)}Ｎ</td><td class="bar"><span class="dbar" style="width:${Math.round(depthOf(r.p)*1.2)}px"></span></td>`+(sp.answered?`<td>${fmtP(r.p)}</td>`:'');
+    tr.innerHTML=`<td>${Z(r.A)}㎠</td><td>${Z(r.F)}Ｎ</td><td class="bar"><span class="dbar" style="width:${Math.round(depthOf(r.p)*1.2)}px"></span></td>`+(sp.answered?`<td>${fmtP(r.p)}</td>`:'');
     tb.appendChild(tr);
   });
 }
@@ -938,7 +989,18 @@ function animIn(g,from){ // from の位置から今の位置へ
 
 /* ===== 2 しずみ方：ななめ上から見た絵（案２） ===== */
 const depthOf=p=>Math.min(48,6+30*p);   // 見た目のしずみ（px）
-function renderSponge(animate){
+let spAnim=0;
+function renderSponge(animate){   // animate＝のせる動き（落ちる→スポンジがなだらかにへこみながらしずむ）
+  const id=++spAnim, d=sp.put?depthOf(spP()):0;
+  if(!animate){ drawSponge(sp.put?d:-60, d); return; }
+  const t0=performance.now();
+  const step=now=>{ if(id!==spAnim) return; const ms=now-t0; let off;
+    if(ms<300){ const k=ms/300; off=-60*(1-k*k); }                       // 落ちる（だんだん速く）
+    else { const k=Math.min(1,(ms-300)/1000); off=d*(1-Math.pow(1-k,3)); } // しずむ（はじめ速く、だんだんゆっくり）
+    drawSponge(off,Math.max(0,off)); if(ms<1300) requestAnimationFrame(step); };
+  drawSponge(-60,0); requestAnimationFrame(step);
+}
+function drawSponge(off,dd){   // off＝板の上下（－で持ち上げ）、dd＝スポンジのへこみの深さ
   cur=$('svg2'); cur.innerHTML='';
   const x0=56, y0=408, SH=80, PU=.45, PV=.38;
   const Pt=(u,v,h)=>[x0+u+v*PU, y0-v*PV-(h||0)];
@@ -953,16 +1015,28 @@ function renderSponge(animate){
   const R=seeded(80,4);
   for(let i=0;i<40;i++){const p=Pt(R[2*i]*W*.96+6,0,R[2*i+1]*(SH-10)+5);el('circle',{cx:p[0],cy:p[1],r:2.2,fill:'#e0b92b'});}
   // 板の位置（上の面の中央）
-  const b=sp.side*36, cu=W/2, cv=D/2, d=sp.put?depthOf(spP()):0;
+  const b=sp.side*36, cu=W/2, cv=D/2;
   const FL=Pt(cu-b/2,cv-b/2,SH), FR=Pt(cu+b/2,cv-b/2,SH), BR=Pt(cu+b/2,cv+b/2,SH), BL=Pt(cu-b/2,cv+b/2,SH);
-  // へこみ（しずんだぶんの内側の壁）
-  const hole=el('polygon',{points:pl([FL,FR,BR,BL]),fill:'#b8901a',class:'fade',opacity:(sp.put&&!animate)?1:0});
+  // へこみ：板のまわりのスポンジが、なだらかに下がる（ふちの線・角ばった穴にしない）
+  const m=6+dd*.9;   // へこみが広がるはば
+  const rr=(half,r,h)=>{ const q=[]; r=Math.min(r,half);   // 角の丸い四角（上の面の上）
+    for(const [sx,sv,a0] of [[1,1,0],[-1,1,90],[-1,-1,180],[1,-1,270]]) for(let i=0;i<=4;i++){ const a=(a0+i*22.5)*Math.PI/180;
+      q.push(Pt(cu+sx*(half-r)+Math.cos(a)*r, cv+sv*(half-r)+Math.sin(a)*r, h)); }
+    return q; };
+  if(dd>.3){
+    const dc=el('clipPath',{id:'dentclip'}); el('polygon',{points:pl(rr(b/2+m,m,SH))},dc);
+    const dg=el('g',{'clip-path':'url(#dentclip)'});
+    const c0=[248,226,126], c1=[214,170,40], N=24, deep=Math.min(1,dd/36);
+    for(let i=0;i<=N;i++){ const f=i/N, sm=f*f*(3-2*f), t=sm*deep;
+      el('polygon',{points:pl(rr(b/2+m*(1-f),m*(1-f)+2,SH-dd*sm)),fill:`rgb(${c0.map((c,j)=>Math.round(c+(c1[j]-c)*t)).join(',')})`},dg); }
+  }
+  const FLo=Pt(cu-b/2-m,cv-b/2-m,SH), FRo=Pt(cu+b/2+m,cv-b/2-m,SH);   // へこみの手前のふち
   // 板とペットボトル（へこみの前のふちで隠れるように切る）
   const cid='spclip';
   const cp=el('clipPath',{id:cid});
-  el('polygon',{points:pl([FL,FR,[FR[0]+200,FR[1]],[FR[0]+200,0],[FL[0]-200,0],[FL[0]-200,FL[1]]])},cp);
+  el('polygon',{points:pl([FLo,FRo,[FRo[0]+200,FRo[1]],[FRo[0]+200,0],[FLo[0]-200,0],[FLo[0]-200,FLo[1]]])},cp);
   const outer=el('g',{'clip-path':`url(#${cid})`});
-  const g=el('g',{class:'anim'},outer);
+  const g=el('g',{transform:`translate(0,${off})`},outer);
   const th=8;
   el('polygon',{points:pl([FL,FR,[FR[0],FR[1]-th],[FL[0],FL[1]-th]]),fill:'var(--wood-d)'},g);
   el('polygon',{points:pl([FR,BR,[BR[0],BR[1]-th],[FR[0],FR[1]-th]]),fill:'var(--wood-dd)'},g);
@@ -980,21 +1054,16 @@ function renderSponge(animate){
   // 力のラベル
   txt(cx+bw/2+12,by+50,Z(sp.F)+'Ｎ','flbl',24,'start',g);
   txt(cx+bw/2+12,by+74,Z(sp.F*100)+'ｍＬ','lbl',14,'start',g);
-  if(!sp.put){ g.style.transform='translate(0px,-60px)'; }
-  else if(animate){
-    g.style.transition='none'; g.style.transform='translate(0px,-60px)';
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{g.style.transition='';g.style.transform=`translate(0px,${d}px)`;setTimeout(()=>hole.setAttribute('opacity',1),500);}));
-  } else g.style.transform=`translate(0px,${d}px)`;
   // 読み取り
   txt(20,40,'板の面積　'+Z(sp.side*sp.side)+'㎠','lbl',20,'start');
   txt(20,68,'ペットボトル　'+Z(sp.F)+'Ｎ','flbl',18,'start');
   // 上から見た板（１㎠の板を離して並べる）
   const tg=el('g',{transform:'translate(486,30)'});
   txt(64,0,'上から見た板','lbl',14,'middle',tg);
-  const cs=Math.min(22,120/sp.side), off=64-cs*sp.side/2;
-  for(let i=0;i<sp.side;i++)for(let j=0;j<sp.side;j++) el('rect',{x:off+i*cs,y:12+j*cs,width:cs-3,height:cs-3,rx:2,fill:'var(--wood)'},tg);
-  txt(64,12+cs*sp.side+20,'１㎠の板が','lbl',14,'middle',tg);
-  txt(64,12+cs*sp.side+42,Z(sp.side*sp.side)+'枚','lbl',18,'middle',tg);
+  const cs=Math.min(22,120/sp.side), ox=64-cs*sp.side/2;
+  for(let i=0;i<sp.side;i++)for(let j=0;j<sp.side;j++) el('rect',{x:ox+i*cs,y:12+j*cs,width:cs-3,height:cs-3,rx:2,fill:'var(--wood)'},tg);
+  txt(64,12+cs*sp.side+20,'１㎠が','lbl',14,'middle',tg);
+  txt(64,12+cs*sp.side+42,Z(sp.side*sp.side)+'こ','lbl',18,'middle',tg);
 }
 
 /* ===== 3 大気圧：空気の柱を「１０００ｋｇのブロック」で積む（案２の絵） ===== */
