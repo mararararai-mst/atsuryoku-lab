@@ -17,7 +17,7 @@
   --bg:#f4ece0; --panel:#ffffff; --ink:#2b2a33; --sub:#5e564c; --btn:#efe6d8; --btn-ink:#2b2a33;
   --go:#1f6fb2; --go-ink:#ffffff; --sel:#2b2a33; --hint-bg:#f6f1e8; --ok:#1d7a46; --ng:#b3362c;
   /* 物の色 */
-  --wood:#d39a4c; --wood-l:#e8b66e; --wood-d:#9c6526; --wood-dd:#83531c; --ghost:#efe2cc; --band:#ffe7a3; --grid:#7a4b17;
+  --wood:#d39a4c; --wood-l:#e8b66e; --wood-d:#9c6526; --wood-dd:#83531c; --ghost:#efe2cc; --band:#ffe7a3; --opt-line:#cdb894; --grid:#7a4b17;
   --force:#e0353f; --force-l:#f2737a; --force-d:#a8202a;
   --air:#2f6fc0; --air-dot:#7fb3e3; --air-l:#cfe3f6; --air-m:#a9cdee;
   --sponge:#f2cf3f; --sponge-l:#f8e27e; --sponge-d:#c9a21c; --desk:#c9b49a; --desk-d:#9b8468; --floor:#ebe2d3;
@@ -48,6 +48,11 @@ button:disabled{opacity:.45;cursor:default}
 .q{font-size:20px;line-height:1.6;font-weight:700;margin:-4px 0 6px;word-break:auto-phrase}
 .qlab{align-self:flex-start;font-family:"Zen Maru Gothic";font-weight:900;font-size:14px;background:var(--ink);color:#fff;border-radius:8px;padding:2px 12px}
 .qlab.sub{background:var(--btn);color:var(--ink)}
+.qhead{display:flex;flex-direction:column;gap:8px;padding:6px 8px 0}
+.qline{display:flex;gap:10px;align-items:flex-start}
+.qline .qlab{margin-top:5px;flex-shrink:0}
+.qline .q{margin:0}
+@media (max-width:620px){.qline{flex-direction:column;gap:4px}.qline .qlab{margin-top:0}}
 .note{font-size:14px;color:var(--sub);line-height:1.6;margin:0}
 .ansrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ansrow .grp{display:inline-flex;align-items:center;gap:8px}
@@ -78,12 +83,14 @@ body{word-break:auto-phrase}
 .blank{display:inline-block;min-width:5em;border-bottom:3px solid var(--ink);text-align:center;font-family:"Zen Maru Gothic";font-weight:900;padding:0 4px}
 .blank.fill{color:var(--go);border-bottom-color:var(--go)}
 .opts{display:flex;gap:8px;flex-wrap:wrap}
-.opt{background:#fff;color:var(--ink);font-size:17px;padding:10px 18px;border:3px solid transparent}
+.opt{background:#fff;color:var(--ink);font-size:17px;padding:10px 18px;border:3px solid var(--opt-line);box-shadow:0 4px 0 var(--opt-line)}   /* 押せる形に見えるよう、ふちと下の厚み */
+.opt:active{box-shadow:0 0 0 var(--opt-line)}
 .opt.ngpick{border-color:var(--ng);color:var(--ng)}
 .figask{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;flex:1 1 auto;padding:5px 8px;background:var(--bg);border-radius:14px}
 .figask>.msg:first-child{font-size:22px;color:var(--ink);margin-right:4px}
 .figask .opt{background:#fff;font-size:18px;padding:7px 14px}
 .figask .ngm{color:var(--ng);width:100%;text-align:center;font-size:15px}
+.figask .pointR{color:var(--go);font-size:17px}
 .pointL{margin:0;font-family:"Zen Maru Gothic";font-weight:900;font-size:17px;color:var(--go)}
 .glow{animation:glow 1.3s ease-in-out infinite}
 @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(31,111,178,0)}50%{box-shadow:0 0 0 8px rgba(31,111,178,.35)}}
@@ -136,27 +143,30 @@ input[type=range]{width:100%;accent-color:var(--go)}
 <!-- 1 求め方 -->
 <section class="screen on" id="s-calc">
   <div class="stage">
-    <svg id="svg" viewBox="0 0 640 480" aria-label="板と力の矢印"></svg>
+    <div class="qhead">
+      <div class="tabs" id="calcTabs">
+        <button class="tab sm on" data-k="p">① 圧力</button>
+        <button class="tab sm" data-k="f">② 力</button>
+        <button class="tab sm" data-k="a">③ 面積</button>
+        <button class="tab sm" data-k="ex">例題</button>
+      </div>
+      <div class="tabs" id="exTabs" style="display:none"></div>
+      <div class="qline"><div class="qlab">問題</div><p class="q" id="q"></p></div>
+    </div>
+    <svg id="svg" viewBox="0 0 640 508" aria-label="板と力の矢印"></svg>
     <div class="ops" id="calcOps"></div>
   </div>
   <div class="side">
-    <div class="tabs" id="calcTabs">
-      <button class="tab sm on" data-k="p">① 圧力</button>
-      <button class="tab sm" data-k="f">② 力</button>
-      <button class="tab sm" data-k="a">③ 面積</button>
-      <button class="tab sm" data-k="ex">例題</button>
-    </div>
-    <div class="tabs" id="exTabs" style="display:none"></div>
-    <div class="row" id="unitRow" style="align-items:center">
-      <span class="lab" style="margin:0">力を</span>
-      <span class="tabs" id="unitTabs">
-        <button class="tab sm on" data-u="n">Ｎで考える</button>
-        <button class="tab sm" data-u="yen">円で考える</button>
+    <div class="row" style="align-items:center;gap:12px;flex-wrap:wrap">
+      <div class="qlab sub" style="align-self:center">考え方</div>
+      <span id="unitRow" style="display:flex;align-items:center;gap:6px">
+        <span class="lab" style="margin:0">力を</span>
+        <span class="tabs" id="unitTabs">
+          <button class="tab sm on" data-u="n">Ｎで考える</button>
+          <button class="tab sm" data-u="yen">円で考える</button>
+        </span>
       </span>
     </div>
-    <div class="qlab">問題</div>
-    <p class="q" id="q"></p>
-    <div class="qlab sub">考え方</div>
     <div id="steps" style="display:flex;flex-direction:column;gap:10px"></div>
     <div class="row bottom"><button class="sub" id="nextBtn">べつの数で</button></div>
   </div>
@@ -295,7 +305,7 @@ function newState(){
   if(P.ex){
     const e=EX[exI]; s.knownF=!e.prep.some(x=>x.k==='F'); s.knownA=!e.prep.some(x=>x.k==='A');
   }else{
-    s.split=false; s.merged=false;
+    s.split=false; s.merged=false; s.fst=0;   // 力の問題：0＝くっついた板だけ／1＝分けて１㎡ずつ矢印／2＝あつめて１本
   }
   s.steps=buildSteps();
   return s;
@@ -350,8 +360,9 @@ function buildSteps(){
 /* 文は「、」「。」「」」のあと・「「」の前で区切り、かたまりごとに折り返す（言葉の途中で改行しない） */
 /* さらに、ひらがなのあとに漢字・カタカナ・数字が来るところでも区切る（文節の切れ目）。最後が短いときは前にくっつける */
 function chunks(t){
-  const a=chunks0(t).flatMap(c=>/[「」]/.test(c)?[c]:c.replace(/([ぁ-ゖ]+)(?=[一-龯々ァ-ヶ０-９Ａ-Ｚａ-ｚ0-9])/g,'$1').split('').filter(x=>x));
+  const a=chunks0(t).flatMap(c=>c.split(/(?=（)/)).flatMap(c=>/[「」（）]/.test(c)?[c]:c.replace(/([ぁ-ゖ]+)(?=[一-龯々ァ-ヶ０-９Ａ-Ｚａ-ｚ0-9])/g,'$1').split('').filter(x=>x));
   for(let i=a.length-1;i>0;i--) if(a[i].length<=2&&!/^「/.test(a[i])&&!/[、。」]$/.test(a[i-1])) a.splice(i-1,2,a[i-1]+a[i]);   // ２字以下は前にくっつける
+  if(a.length>1&&a[0].length<=2&&!/[、。」]$/.test(a[0])) a.splice(0,2,a[0]+a[1]);   // 先頭の２字以下（「例題」など）は後ろにくっつける
   if(a.length>1&&a[a.length-1].length<6&&!/^「/.test(a[a.length-1])&&!/[、。」]$/.test(a[a.length-2])) a.splice(-2,2,a[a.length-2]+a[a.length-1]);
   return a;
 }
@@ -390,8 +401,7 @@ function renderSteps(){
         pp.innerHTML=sentHTML(it.pre,`<span class="blank${filled?' fill':''}">${filled?it.opts.find(o=>o[1])[0]:'　'}</span>`,it.post);
         d.appendChild(pp);
         if(!filled&&!P.ex&&st.title==='② 何算？'){   // 何算かは、左の図の下で答える（聞く場所を１つに）
-          const go={p:yen?'１枚ずつに分ける':'１㎡ずつに分ける',f:'全部あつめる',a:`${Z(P.p)}${U()}ずつに分ける`}[P.kind];
-          const dn=isOpen()===(P.kind!=='f');
+          const go=goLabel(), dn=figDone();
           d.insertAdjacentHTML('beforeend',`<p class="pointL">${phAll(chunks('← '+(dn?'左の図の下で、何算か答えよう':`左の図の「${go}」をおして、図の下で何算か答えよう`)))}</p>`);
         }
         else if(!filled){
@@ -425,6 +435,8 @@ function renderSteps(){
       r.innerHTML=`<input aria-label="式の左の数" inputmode="decimal" autocomplete="off"><span class="op">${st.op}</span><input aria-label="式の右の数" inputmode="decimal" autocomplete="off"><span class="grp"><span class="op">＝</span><input aria-label="答え" inputmode="decimal" autocomplete="off"><span class="unit">${st.unit}</span></span>`;
       const ins=[...r.querySelectorAll('input')];
       d.appendChild(r);
+      if(!S.solved&&!P.ex) ins[0].classList.add('glow')
+      ins.forEach(n=>n.addEventListener('focus',()=>ins[0].classList.remove('glow')));   // 図の下で何算に答えたら、ここが光る
       if(S.solved){ const pr=st.pairs[0]; ins[0].value=fmt(pr[0]); ins[1].value=fmt(pr[1]); ins[2].value=fmt(st.ans); ins.forEach(i=>i.disabled=true); }
       else{
         const b=document.createElement('button'); b.className='go'; b.textContent='たしかめる'; b.style.alignSelf='flex-start';
@@ -511,7 +523,7 @@ function sumText(){
 function solve(){
   S.solved=true; S.msg='正解！'; S.msgOk=true; sfx('ok');
   if(!P.ex){ // 図も最後まで進める
-    if(P.kind==='f') S.merged=true; else S.split=true;
+    if(P.kind==='f') S.fst=2; else S.split=true;
   }
   renderSteps(); renderCalc();
   { const pr=$('steps').querySelector('.prac'); if(pr) pr.scrollIntoView({block:'nearest',behavior:'smooth'}); }   // 例題３問へ
@@ -549,7 +561,10 @@ function placeAt(g,key,x,y,op,dl){
   }else{ g.style.transition='none'; g.style.transform=to; g.style.opacity=op; rAF2(()=>{g.style.transition='';}); }
   S.prev[key]=[x,y,op];
 }
-const isOpen=()=>P.kind==='f'?!S.merged:S.split;   // 板が１枚ずつに分かれているか
+const isOpen=()=>P.kind==='f'?S.fst===1:S.split;   // 板が１枚ずつに分かれているか
+const figDone=()=>P.kind==='f'?S.fst===2:S.split;  // 図を最後まで動かしたか（何算を聞くとき）
+function goLabel(){ const u=U(); if(P.kind==='f') return S.fst===0?(yen?'１枚ずつに分ける':'１㎡ずつに分ける'):'全部あつめる';
+  return {p:yen?'１枚ずつに分ける':'１㎡ずつに分ける',a:`${Z(P.p)}${u}ずつに分ける`}[P.kind]; }
 function renderCalc(){
   cur=$('svg'); cur.innerHTML='';
   if(P.ex) return renderExFig();
@@ -561,7 +576,7 @@ function renderCalc(){
   const was=S.wasOpen; S.wasOpen=open;
   const opening=was===false&&open, closing=was===true&&!open;
   const dTile=closing?.8:0, dArrow=opening?.8:0, dCall=opening?1.5:0;
-  S.justOpened=opening;   // 分け終わったところで「何算？」を出す
+  S.justOpened=opening||(P.kind==='f'&&closing&&S.fst===2);   // 動き終わったところで「何算？」を出す
   // 床
   const f0=Gs.Pt(-.25,-.15), f1=Gs.Pt(Gs.c*1.32-.32+.25,-.15), f2=Gs.Pt(Gs.c*1.32-.32+.25,Gs.r*1.32-.32+.15), f3=Gs.Pt(-.25,Gs.r*1.32-.32+.15);
   if(P.kind==='a'&&!open) el('polygon',{points:pl([[24,458],[596,458],[628,372],[64,372]]),fill:'var(--floor)'}); // 答えの広さが床でばれないように
@@ -572,6 +587,9 @@ function renderCalc(){
     const T=G.tile(t), g=el('g',{class:'move'});
     drawSlab(Gs.LG,0,0,1,1,g,open?Z(t+1):'');
     if(open&&!yen){ const q=Gs.LG.Pt(.1,.12); txt(q[0],q[1],'１㎡','lbl',Math.round(Math.min(16,Gs.Ux*.2)),'start',g); }  // 板１枚＝１㎡
+    if(!open&&nT>1){ const T0=G.tile(t), sl={stroke:'var(--wood-d)','stroke-width':1.5,opacity:.45};   // くっついているときも、１枚ずつのしきりをうすく
+      if(T0.col>0) el('line',{x1:Gs.LG.Pt(0,0)[0],y1:Gs.LG.Pt(0,0)[1],x2:Gs.LG.Pt(0,1)[0],y2:Gs.LG.Pt(0,1)[1],...sl},g);
+      if(T0.row>0) el('line',{x1:Gs.LG.Pt(0,0)[0],y1:Gs.LG.Pt(0,0)[1],x2:Gs.LG.Pt(1,0)[0],y2:Gs.LG.Pt(1,0)[1],...sl},g); }
     const p=G.Pt(T.u0,T.v0); placeAt(g,'t'+t,p[0],p[1],showTiles?1:0,dTile);
   });
   // 大きな矢印（１本）
@@ -580,19 +598,21 @@ function renderCalc(){
   arrow(0,top-tip,0,38,big);
   const bigVal=(P.kind==='f'&&!S.solved)?'？'+u:Z(P.F)+u;
   txt(34,(top-tip)+44,bigVal,'flbl',32,'start',big);
-  placeAt(big,'big',bx,tip,open?.16:1,dArrow);   // 分けたあとも、元の矢印をうっすら残す
+  if(P.kind==='f') placeAt(big,'big',bx,tip,S.fst===2?1:0,closing?.5:0);   // 力：あつめたときだけ「？Ｎ」の１本
+  else placeAt(big,'big',bx,tip,open?.16:1,dArrow);   // 分けたあとも、元の矢印をうっすら残す
   // １枚ずつの矢印（奥から）
   const AL=Math.min(78,Gs.sy*1.7+14), small=Gs.c*Gs.r>6;
   const val=(P.kind==='p'&&!S.solved)?'？'+u:Z(P.p)+u;
   order.forEach(t=>{
     const T=Gs.tile(t), c=Gs.Pt(T.u0+.5,T.v0+.5), g=el('g',{class:'move'});
     arrow(0,-AL,-4,small?8:10,g);
-    txt(0,-AL-8,val,'flbl',small?14:18,'middle',g);
+    if(!(Gs.r>1&&T.row<Gs.r-1)) txt(0,-AL-8,val,'flbl',small?14:18,'middle',g);   // 何列もあるときは、いちばん奥の列だけに値を書く（手前の値の字が奥の板にのらないように）
     if(open) placeAt(g,'a'+t,c[0],c[1],1,dArrow);
+    else if(P.kind==='f'&&S.fst===0) placeAt(g,'a'+t,572,125,0);   // 力のはじめ：右上の「１㎡分」の矢印のところにかくしておく（分けると、そこから板へ）
     else placeAt(g,'a'+t,bx,tip-AL*.3,0);
   });
   // 「圧力＝これ」：板１枚分の矢印を指す（板が分かれているときだけ出る）
-  { const T=Gs.tile(0), c=Gs.Pt(T.u0+.5,T.v0+.5), lx=c[0], ly=c[1]-AL-8-(small?16:20);
+  { const T=Gs.tile(Gs.r>1?(Gs.r-1)*Gs.c:0), c=Gs.Pt(T.u0+.5,T.v0+.5), lx=c[0], ly=c[1]-AL-8-(small?16:20);
     const g=el('g',{class:'move'});
     el('line',{x1:lx,y1:104,x2:lx,y2:ly-6,stroke:'var(--ink)','stroke-width':2.5},g);
     el('circle',{cx:lx,cy:ly-6,r:4,fill:'var(--ink)'},g);
@@ -600,24 +620,26 @@ function renderCalc(){
     const sx0=Math.max(16,lx-24);
     txt(sx0,70,say1,'lbl',19,'start',g);
     txt(sx0,96,say2,'lbl',19,'start',g);
-    if(open) placeAt(g,'call',0,0,1,dCall);
+    if(open&&P.kind!=='f') placeAt(g,'call',0,0,1,dCall);   // 力の問題は右上の見本に同じ言葉があるので出さない
     else placeAt(g,'call',0,0,0); }
   // 圧力がわかっている問題（力・面積）：あつめたあとは、右上に「１枚分」を出しておく
   if(P.kind!=='p'){
     const g=el('g',{class:'move'}), [w1,w2]=calloutWords(P.kind,yen);
-    txt(630,60,w1,'lbl',17,'end',g); txt(630,84,w2,'lbl',17,'end',g);
-    const L={Pt:(u,v)=>[524+u*70+v*25,196-v*30],th:9};
+    txt(630,26,w1,'lbl',17,'end',g); txt(630,48,w2,'lbl',17,'end',g);   // 右上の見本（奥の列の矢印とぶつからない高さ）
+    const L={Pt:(u,v)=>[524+u*70+v*25,140-v*30],th:9};
     drawSlab(L,0,0,1,1,g); const m=L.Pt(.5,.5);
     arrow(m[0],m[1]-62,m[1]-4,9,g); txt(m[0]-12,m[1]-38,Z(P.p)+u,'flbl',18,'end',g);
-    if(!yen) txt(L.Pt(.5,0)[0],226,'１㎡','lbl',15,'middle',g);
-    placeAt(g,'samp',0,0,open?0:1,open?0:1.3); }
+    if(!yen) txt(L.Pt(.5,0)[0],170,'１㎡','lbl',15,'middle',g);
+    if(P.kind==='f') placeAt(g,'samp',0,0,1);   // 力：はじめからずっと右上に出しておく
+    else placeAt(g,'samp',0,0,open?0:1,open?0:1.3); }
   // 今の様子（左上）
   const F=Z(P.F),A=Z(P.A),p=Z(P.p);
   const L1=yen?{p:`板${A}枚に　${F}円`,f:`板${A}枚。１枚に${p}円ずつ`,a:`ぜんぶで${F}円。１枚あたり${p}円`}[P.kind]
               :{p:`${A}㎡の板に　${F}Ｎの力`,f:`${A}㎡の板。１㎡に${p}Ｎずつ`,a:`${F}Ｎの力。１㎡あたり${p}Ｎ`}[P.kind];
-  { let x=16; if(yen){ bandTxt(x,34,'円で考えよう',21); x+=6*21+24; } knownTxt(x,34,L1,21); }
+  if(yen) bandTxt(16,34,'円で考えよう',21);   // 中身は上の問題文にある   // 「今わかっていること」は上の問題文と同じなので出さない
+  $('q').innerHTML=phAll(chunks(qText()));
   const areaLbl = yen ? (P.kind==='a'&&!open?'板　？枚':`板　${A}枚`) : (P.kind==='a'&&!open?'面積　？㎡':`面積　${A}㎡`);
-  txt(16,474,areaLbl,'lbl',19,'start');
+  txt(16,500,areaLbl,'lbl',19,'start');
   renderOps();
 }
 /* 図の上の色の帯（いつもとちがう図だと気づけるように） */
@@ -657,7 +679,7 @@ function renderPracFig(){
     bArrow(G.cx, lbF, k!=='a');
     order.forEach(t=>{ const T=G.tile(t); sArrow(G.Pt(T.u0+.5,T.v0+.5), lbP); });
     const T0=G.tile(0); c1=G.Pt(T0.u0+.5,T0.v0+.5);
-    txt(16,474,k==='a'?'面積　？㎡':`面積　${Z(A)}㎡`,'lbl',19,'start');
+    txt(16,500,k==='a'?'面積　？㎡':`面積　${Z(A)}㎡`,'lbl',19,'start');
   }else{
     const a0=G.Pt(0,0),b0=G.Pt(1,0),cc=G.Pt(1,1),d0=G.Pt(0,1);
     el('polygon',{points:pl([a0,b0,cc,d0]),fill:'var(--ghost)',stroke:'var(--wood-d)','stroke-width':2,'stroke-dasharray':'7 5'},root);
@@ -665,9 +687,9 @@ function renderPracFig(){
     const s=Math.sqrt(A);
     if(k!=='a'&&(S.prL||0)>=1){ [[s,0],[0,s],[s,s]].forEach(([u0,v0],j)=>{ el('polygon',{points:pl([G.Pt(u0,v0),G.Pt(u0+s,v0),G.Pt(u0+s,v0+s),G.Pt(u0,v0+s)]),fill:'none',stroke:'var(--wood-d)','stroke-width':2,'stroke-dasharray':'5 4'},root); const c=j===2?G.Pt(u0+s*.25,v0+s*.3):G.Pt(u0+s*.78,v0+s*.45); txt(c[0],c[1],Z(j+2),'lbl',16,'middle',root); }); const c0=G.Pt(s*.5,s*.3); }
     if(k!=='a'){ drawSlab(G,0,0,s,s,root); bArrow(G.Pt(s/2,s/2),lbF,false); }
-    else { const m=G.Pt(1.65,.45); bArrow(m,lbF,false); txt(m[0],m[1]+G.th+20,'？㎡','lbl',18,'middle',root); }
+    else { const m=G.Pt(1.65,.45); bArrow(m,lbF,false); }   // 面積は左下の「面積　？㎡」に書く（床の上に字をのせない）
     c1=G.Pt(k==='a'?.5:.78,k==='a'?.5:.78); sArrow(c1,lbP);
-    txt(16,474,k==='a'?'面積　？㎡':`面積　${fmt(A)}㎡`,'lbl',19,'start');
+    txt(16,500,k==='a'?'面積　？㎡':`面積　${fmt(A)}㎡`,'lbl',19,'start');
   }
   // 吹き出し（１㎡あたり）
   const lx=c1[0]+(frac&&k==='a'?-90:0), ly=c1[1]-AL-8-(small?16:20);
@@ -676,7 +698,8 @@ function renderPracFig(){
   const [w1,w2]=calloutWords(k,false), sx0=Math.min(Math.max(16,lx-24),624-w1.length*19);
   txt(sx0,70,w1,'lbl',19,'start'); txt(sx0,96,w2,'lbl',19,'start');
   const L1={p:`${fmt(A)}㎡の板に　${fmt(F)}Ｎの力`,f:`${fmt(A)}㎡の板。１㎡に${fmt(p)}Ｎずつ`,a:`${fmt(F)}Ｎの力。１㎡あたり${fmt(p)}Ｎ`}[k];
-  bandTxt(16,34,`例題（${Z(i+1)}）`,21); knownTxt(16+5*21+24,34,L1,19);
+  bandTxt(16,34,`例題（${Z(i+1)}）の図`,21);
+  $('q').innerHTML=phAll(chunks(`例題（${Z(i+1)}）　`+pracQ(k,x).q));   // 上の問題文も例題にかえる
   $('calcOps').innerHTML='<span class="msg">例題の図。右で何算か選ぼう</span>';
 }
 function drawSample(val){
@@ -700,31 +723,35 @@ function renderExFig(){
     txt((c[0]+d[0])/2,d[1]-10,'１㎡','lbl',16);
     drawSlab(G,0,0,fu,fv,cur);
     const m=G.Pt(fu/2,0);
-    txt(m[0],m[1]+G.th+24,S.knownA?fmt(P.A)+'㎡':e.size,'lbl',18);
+    txt(16,500,S.knownA?`面積　${fmt(P.A)}㎡`:`底面　${e.size}`,'lbl',19,'start');   // 床の外（左下）に書く
     tip=G.Pt(fu/2,fv/2);
   }else{
     for(let row=G.r-1;row>=0;row--) for(let col=0;col<G.c;col++){const t=row*G.c+col; if(t>=P.A) continue; const T=G.tile(t); drawSlab(G,T.u0,T.v0,1,1,cur,Z(t+1));}
-    txt(16,474,S.knownA?`面積　${Z(P.A)}㎡`:`底面　${e.size}`,'lbl',19,'start');
+    txt(16,500,S.knownA?`面積　${Z(P.A)}㎡`:`底面　${e.size}`,'lbl',19,'start');
     tip=G.cx;
   }
   arrow(tip[0],Math.min(110,tip[1]-150),tip[1]-6,38);
   txt(tip[0]+34,Math.min(110,tip[1]-150)+44,S.knownF?fmt(P.F)+u:'？'+u,'flbl',30,'start');
-  knownTxt(16,34,(S.knownF?`力　${fmt(P.F)}${u}`:`質量　${e.mass}`)+'　'+(S.knownA?`面積　${fmt(P.A)}㎡`:`底面　${e.size}`),21);
+
   $('calcOps').innerHTML='';
 }
 function renderOps(){
   const o=$('calcOps'); o.innerHTML='';
   const add=(t,cls,fn)=>{const b=document.createElement('button');b.className=cls;b.textContent=t;b.onclick=fn;o.appendChild(b);return b;};
   const u=U(), open=isOpen();
-  const go={p:yen?'１枚ずつに分ける':'１㎡ずつに分ける',f:'全部あつめる',a:`${Z(P.p)}${u}ずつに分ける`}[P.kind];
+  const go=goLabel();
   const i2=S.steps.findIndex(s=>s.title==='② 何算？');
-  const bt=add(open===(P.kind!=='f')?'もとにもどす':go, open===(P.kind!=='f')?'sub':'go',()=>{
-    if(P.kind==='f') S.merged=!S.merged; else S.split=!S.split; sfx('pon'); renderSteps(); renderCalc(); });
-  if(open!==(P.kind!=='f')&&S.step===i2&&!S.solved&&!S.figOk) bt.classList.add('glow');   // ②に来たら、図のボタンを光らせる
+  const done=figDone();
+  const bt=add(done?'もとにもどす':go, done?'sub':'go',()=>{
+    if(P.kind==='f') S.fst=(S.fst+1)%3; else S.split=!S.split; sfx('pon'); renderSteps(); renderCalc(); });
+  if(!done&&S.step===i2&&!S.solved&&!S.figOk) bt.classList.add('glow');   // ②に来たら、図のボタンを光らせる
   const m=document.createElement('span'); m.className='msg';
-  const done=open===(P.kind!=='f');
-  m.textContent=!done?'':yen?{p:`${Z(P.A)}枚に分かれた。１枚分の矢印は何${u}？`,f:`${Z(P.A)}枚分の矢印を、１本にあつめた。`,a:`${Z(P.p)}${u}ずつに分けたら、板は何枚？`}[P.kind]
+  if(P.kind==='f'&&!done) m.textContent=S.fst===0
+      ?(yen?`１枚あたりがわかっている（１枚に${Z(P.p)}円）。それが板${Z(P.A)}枚あるということは…`:`圧力がわかっている（１㎡に${Z(P.p)}Ｎ）。それが${Z(P.A)}㎡あるということは…`)
+      :(yen?`板${Z(P.A)}枚ぜんぶに、${Z(P.p)}円ずつのった。`:`${Z(P.A)}㎡ぜんぶに、${Z(P.p)}Ｎずつのった。`);
+  else m.textContent=!done?'':yen?{p:`${Z(P.A)}枚に分かれた。１枚分の矢印は何${u}？`,f:`${Z(P.A)}枚分の矢印を、１本にあつめた。`,a:`${Z(P.p)}${u}ずつに分けたら、板は何枚？`}[P.kind]
                            :{p:`１㎡ずつに分かれた。１㎡分の矢印は何Ｎ？`,f:`${Z(P.A)}㎡分の矢印を、１本にあつめた。`,a:`${Z(P.p)}Ｎずつに分けたら、何㎡？`}[P.kind];
+  if(m.textContent) m.innerHTML=phAll(chunks(m.textContent));   // 言葉の切れ目で折り返す
   o.appendChild(m);
   // 図を動かし終わったら、その場で「何算？」をきく。わからなければ円と枚で考えなおす
   if(done){
@@ -739,7 +766,10 @@ function renderOps(){
       whyOpts(P.kind).forEach(([t,ok])=>btn(t,()=>{ if(ok){ sfx('ok'); S.figWhy=false; S.figMsg=''; renderSteps(); again(); }
         else { sfx('ng'); S.figMsg=figHint(3); again(); } }));
     }
-    else if(S.solved||S.figOk||S.step>i2){ q.innerHTML=`<span class="msg">何算？　→　${okW}算</span>`; }
+    else if(S.solved||S.figOk||S.step>i2){
+      q.innerHTML=`<span class="msg">何算？　→　${okW}算</span>`;
+      if(!S.solved) q.insertAdjacentHTML('beforeend',`<span class="msg pointR">${matchMedia('(max-width:760px)').matches?'↓ 下':'→ 右'}の③で、式と答えを入れよう</span>`);   // 次に見る場所の合図
+    }
     else{
       m.style.display='none';   // 聞いている間は「何算？」だけを真ん中に出す
       q.insertAdjacentHTML('beforeend','<span class="msg">何算？</span>');
@@ -778,7 +808,9 @@ function toYen(){
   $('q').innerHTML=phAll(chunks(qText())); renderSteps(); renderCalc();
   const me=S;
   setTimeout(()=>{ if(S!==me) return;   // 少し見せてから、同じ動き（分ける／あつめる）を円と枚でもう一度
-    if(P.kind==='f') S.merged=true; else S.split=true; sfx('pon'); renderSteps(); renderCalc(); },1200);
+    if(P.kind==='f'){ S.fst=1; sfx('pon'); renderSteps(); renderCalc();   // 力：分けて…
+      setTimeout(()=>{ if(S!==me) return; S.fst=2; sfx('pon'); renderSteps(); renderCalc(); },2600); return; }   // …もう一度あつめる
+    S.split=true; sfx('pon'); renderSteps(); renderCalc(); },1200);
 }
 
 /* ---------- 問題の読みこみ ---------- */
@@ -789,7 +821,7 @@ function loadCalc(k,first){
   if(k==='ex') yen=false;
   setOn('calcTabs','k',k);
   $('exTabs').style.display=k==='ex'?'':'none';
-  $('unitRow').style.display=k==='ex'?'none':'';
+  $('unitRow').style.display=k==='ex'?'none':'flex';
   $('nextBtn').textContent=k==='ex'?'つぎの例題':'べつの数で';
   setOn('exTabs','v',exI);
   S=newState();
