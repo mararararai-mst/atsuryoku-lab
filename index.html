@@ -586,7 +586,8 @@ function renderCalc(){
   order.forEach(t=>{
     const T=G.tile(t), g=el('g',{class:'move'});
     drawSlab(Gs.LG,0,0,1,1,g,open?Z(t+1):'');
-    if(open&&!yen){ const q=Gs.LG.Pt(.1,.12); txt(q[0],q[1],'１㎡','lbl',Math.round(Math.min(16,Gs.Ux*.2)),'start',g); }  // 板１枚＝１㎡
+    if(open&&!yen&&G.tile(t).row===0){ const q=Gs.LG.Pt(.1,.12);   // 何列もあるときは一番手前の列だけ（奥の板の字は手前の矢印にかくれるので）
+      txt(q[0],q[1],'１㎡','lbl',Math.round(Math.min(16,Gs.Ux*.2)),'start',g); }  // 板１枚＝１㎡
     if(!open&&nT>1){ const T0=G.tile(t), sl={stroke:'var(--wood-d)','stroke-width':1.5,opacity:.45};   // くっついているときも、１枚ずつのしきりをうすく
       if(T0.col>0) el('line',{x1:Gs.LG.Pt(0,0)[0],y1:Gs.LG.Pt(0,0)[1],x2:Gs.LG.Pt(0,1)[0],y2:Gs.LG.Pt(0,1)[1],...sl},g);
       if(T0.row>0) el('line',{x1:Gs.LG.Pt(0,0)[0],y1:Gs.LG.Pt(0,0)[1],x2:Gs.LG.Pt(1,0)[0],y2:Gs.LG.Pt(1,0)[1],...sl},g); }
@@ -675,7 +676,7 @@ function renderPracFig(){
   if(!frac){
     const n=k==='a'?1:A, order=[]; for(let row=G.r-1;row>=0;row--) for(let col=0;col<G.c;col++){const t=row*G.c+col; if(t<n) order.push(t);}
     order.forEach(t=>{ const T=G.tile(t), q0=G.Pt(T.u0,T.v0), g=el('g',{transform:`translate(${q0[0]},${q0[1]})`},root);
-      drawSlab(G.LG,0,0,1,1,g,Z(t+1)); const q=G.LG.Pt(.1,.12); txt(q[0],q[1],'１㎡','lbl',Math.round(Math.min(16,G.Ux*.2)),'start',g); });
+      drawSlab(G.LG,0,0,1,1,g,Z(t+1)); const q=G.LG.Pt(.1,.12); if(T.row===0) txt(q[0],q[1],'１㎡','lbl',Math.round(Math.min(16,G.Ux*.2)),'start',g); });
     bArrow(G.cx, lbF, k!=='a');
     order.forEach(t=>{ const T=G.tile(t); sArrow(G.Pt(T.u0+.5,T.v0+.5), lbP); });
     const T0=G.tile(0); c1=G.Pt(T0.u0+.5,T0.v0+.5);
