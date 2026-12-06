@@ -639,7 +639,7 @@ function renderCalc(){
   if(yen) bandTxt(16,34,'円で考えよう',21);   // 中身は上の問題文にある   // 「今わかっていること」は上の問題文と同じなので出さない
   $('q').innerHTML=phAll(chunks(qText()));
   const areaLbl = yen ? (P.kind==='a'&&!open?'板　？枚':`板　${A}枚`) : (P.kind==='a'&&!open?'面積　？㎡':`面積　${A}㎡`);
-  txt(16,500,areaLbl,'lbl',19,'start');
+  txt(320,500,areaLbl,'lbl',19,'middle');
   renderOps();
 }
 /* 図の上の色の帯（いつもとちがう図だと気づけるように） */
@@ -679,7 +679,7 @@ function renderPracFig(){
     bArrow(G.cx, lbF, k!=='a');
     order.forEach(t=>{ const T=G.tile(t); sArrow(G.Pt(T.u0+.5,T.v0+.5), lbP); });
     const T0=G.tile(0); c1=G.Pt(T0.u0+.5,T0.v0+.5);
-    txt(16,500,k==='a'?'面積　？㎡':`面積　${Z(A)}㎡`,'lbl',19,'start');
+    txt(320,500,k==='a'?'面積　？㎡':`面積　${Z(A)}㎡`,'lbl',19,'middle');
   }else{
     const a0=G.Pt(0,0),b0=G.Pt(1,0),cc=G.Pt(1,1),d0=G.Pt(0,1);
     el('polygon',{points:pl([a0,b0,cc,d0]),fill:'var(--ghost)',stroke:'var(--wood-d)','stroke-width':2,'stroke-dasharray':'7 5'},root);
@@ -689,7 +689,7 @@ function renderPracFig(){
     if(k!=='a'){ drawSlab(G,0,0,s,s,root); bArrow(G.Pt(s/2,s/2),lbF,false); }
     else { const m=G.Pt(1.65,.45); bArrow(m,lbF,false); }   // 面積は左下の「面積　？㎡」に書く（床の上に字をのせない）
     c1=G.Pt(k==='a'?.5:.78,k==='a'?.5:.78); sArrow(c1,lbP);
-    txt(16,500,k==='a'?'面積　？㎡':`面積　${fmt(A)}㎡`,'lbl',19,'start');
+    txt(320,500,k==='a'?'面積　？㎡':`面積　${fmt(A)}㎡`,'lbl',19,'middle');
   }
   // 吹き出し（１㎡あたり）
   const lx=c1[0]+(frac&&k==='a'?-90:0), ly=c1[1]-AL-8-(small?16:20);
@@ -723,11 +723,11 @@ function renderExFig(){
     txt((c[0]+d[0])/2,d[1]-10,'１㎡','lbl',16);
     drawSlab(G,0,0,fu,fv,cur);
     const m=G.Pt(fu/2,0);
-    txt(16,500,S.knownA?`面積　${fmt(P.A)}㎡`:`底面　${e.size}`,'lbl',19,'start');   // 床の外（左下）に書く
+    txt(320,500,S.knownA?`面積　${fmt(P.A)}㎡`:`底面　${e.size}`,'lbl',19,'middle');   // 床の外（左下）に書く
     tip=G.Pt(fu/2,fv/2);
   }else{
     for(let row=G.r-1;row>=0;row--) for(let col=0;col<G.c;col++){const t=row*G.c+col; if(t>=P.A) continue; const T=G.tile(t); drawSlab(G,T.u0,T.v0,1,1,cur,Z(t+1));}
-    txt(16,500,S.knownA?`面積　${Z(P.A)}㎡`:`底面　${e.size}`,'lbl',19,'start');
+    txt(320,500,S.knownA?`面積　${Z(P.A)}㎡`:`底面　${e.size}`,'lbl',19,'middle');
     tip=G.cx;
   }
   arrow(tip[0],Math.min(110,tip[1]-150),tip[1]-6,38);
