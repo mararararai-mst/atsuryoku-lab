@@ -132,6 +132,7 @@ input[type=range]{width:100%;accent-color:var(--go)}
 @media (max-width:760px){
   .screen{flex-direction:column}
   .side{min-width:0;max-height:none}
+  .stage{min-height:0;flex:none}   /* 図の上下に白い余白を出さない */
   .stage svg{max-height:none;flex:none;height:auto}   /* たて並びのとき、図が横はばに合わせた高さになる（つぶれない） */
   header h1{font-size:21px}
   header .tabs{margin-left:0}
@@ -185,7 +186,7 @@ input[type=range]{width:100%;accent-color:var(--go)}
 <section class="screen" id="s-sponge">
   <div class="stage"><svg id="svg2" viewBox="0 0 640 430" aria-label="スポンジのしずみ方"></svg></div>
   <div class="side">
-    <p class="q">同じペットボトルでも、板の大きさでしずみ方は変わる？　板と水の量を変えて、のせてくらべよう。</p>
+    <p class="q"><span class="ph">同じペットボトルでも、</span><span class="ph">板の大きさで</span><span class="ph">しずみ方は変わる？</span>　<span class="ph">板と水の量を変えて、</span><span class="ph">のせてくらべよう。</span></p>
     <p class="lab">板（正方形）の１辺</p>
     <div class="tabs" id="spSide"></div>
     <p class="lab">ペットボトルの水</p>
@@ -205,10 +206,11 @@ input[type=range]{width:100%;accent-color:var(--go)}
       <button class="tab sm" data-m="d">はたらく向き</button>
     </div>
     <div id="atmH">
-      <p class="q">山に登ると、閉じたお菓子のふくろがふくらむ。なぜだろう？</p>
+      <p class="q"><span class="ph">山に登ると、</span><span class="ph">閉じたお菓子の</span><span class="ph">ふくろがふくらむ。</span><span class="ph">なぜだろう？</span></p>
       <p class="lab">高さ（標高）</p>
-      <input type="range" id="alt" min="0" max="8849" step="1" value="0" aria-label="標高">
+      <input type="range" id="alt" min="0" max="3776" step="1" value="0" aria-label="標高">
       <div class="row" id="altBtns"></div>
+      <div class="row" style="align-items:center;gap:8px"><span class="lab" style="margin:0">矢印</span><span class="tabs" id="atmAr"><button class="tab sm" data-ar="0">なし</button><button class="tab sm on" data-ar="1">あり</button></span></div>
       <div class="hints" id="atmHints"></div>
       <div class="row bottom"><button class="sub" id="atmHintBtn">ヒント</button></div>
     </div>
@@ -938,17 +940,18 @@ function askSponge(){
 /* ============================================================
    3 大気圧（教科書p.174〜176）
    ============================================================ */
-let atm={mode:'h',h:0,hint:0,dHint:0,pushed:false};
-const PLACES=[{n:'海面',h:0},{n:'富士山',h:3776},{n:'エベレスト',h:8849}];
+let atm={mode:'h',h:0,hint:0,dHint:0,pushed:false,ar:1};
+const PLACES=[{n:'海面（０ｍ）',h:0},{n:'２０００ｍ',h:2000},{n:'富士山（３７７６ｍ）',h:3776}];
 PLACES.forEach(p=>{const b=document.createElement('button');b.className='sub';b.textContent=p.n;b.onclick=()=>{atm.h=p.h;$('alt').value=p.h;renderAtm();};$('altBtns').appendChild(b);});
 const hPa=h=>1013.25*Math.pow(1-2.25577e-5*h,5.25588);   // 標準大気
 $('alt').oninput=e=>{atm.h=+e.target.value;renderAtm();};
 document.querySelectorAll('#atmTabs .tab').forEach(b=>b.onclick=()=>{atm.mode=b.dataset.m;setOn('atmTabs','m',atm.mode);$('atmH').style.display=atm.mode==='h'?'':'none';$('atmD').style.display=atm.mode==='d'?'':'none';renderAtm();});
 const ATM_HINTS=[
   ()=>`地面の上には、空の上まで<b>空気</b>がある。空気にも<b>質量</b>がある。`,
-  ()=>`右の<b>空気の柱</b>は、１㎡の板の上にある空気。海面では約１００００ｋｇ（１０００ｋｇのブロック約１０こ分）。高さを変えると、ブロックの数はどうなる？`,
-  ()=>`高い所ほど、上にある空気の柱が<b>短い</b>。ふくろの中の空気と、外の空気がおす力をくらべると…`,
+  ()=>`高い所ほど、上にある空気が<b>少ない</b>。標高を変えて、大気圧の数字を見てみよう。`,
+  ()=>`ふくろの中の空気がおす力（赤い矢印）と、外の空気がおす力（青い矢印）。標高を上げると、どちらが強くなる？`,
 ];
+document.querySelectorAll('#atmAr .tab').forEach(b=>b.onclick=()=>{atm.ar=+b.dataset.ar;setOn('atmAr','ar',b.dataset.ar);renderAtm();});
 $('atmHintBtn').onclick=()=>{if(atm.hint>=3)return;atm.hint++;addHint('atmHints',ATM_HINTS[atm.hint-1]());if(atm.hint>=3)$('atmHintBtn').disabled=true;sfx('hint');renderAtm();};
 const ATM_D_HINTS=[
   ()=>`立方体は、<b>大きさ</b>は変わったが、<b>形</b>はどうなった？`,
@@ -1000,50 +1003,22 @@ function renderSponge(animate){   // animate＝のせる動き（落ちる→ス
     drawSponge(off,Math.max(0,off)); if(ms<1300) requestAnimationFrame(step); };
   drawSponge(-60,0); requestAnimationFrame(step);
 }
-function drawSponge(off,dd){   // off＝板の上下（－で持ち上げ）、dd＝スポンジのへこみの深さ
+function drawSponge(off,dd){   // 横から見た断面。off＝板の上下（－で持ち上げ）、dd＝しずみの深さ
   cur=$('svg2'); cur.innerHTML='';
-  const x0=56, y0=408, SH=80, PU=.45, PV=.38;
-  const Pt=(u,v,h)=>[x0+u+v*PU, y0-v*PV-(h||0)];
-  const W=380, D=240;
+  const L=60, R=580, T=270, B=400, cx=320, b=sp.side*30, k=1.4;   // しずみは見やすいように１.４倍
+  const d=dd*k, o=off<0?off:off*k;
   // 机
-  el('polygon',{points:pl([[16,y0+14],[620,y0+14],[620,y0-D*PV-40],[16+D*PU*.4,y0-D*PV-40]]),fill:'var(--floor)'});
-  // スポンジ（前・右・上）
-  el('polygon',{points:pl([Pt(0,0),Pt(W,0),Pt(W,0,SH),Pt(0,0,SH)]),fill:'var(--sponge)'});
-  el('polygon',{points:pl([Pt(W,0),Pt(W,D),Pt(W,D,SH),Pt(W,0,SH)]),fill:'var(--sponge-d)'});
-  el('polygon',{points:pl([Pt(0,0,SH),Pt(W,0,SH),Pt(W,D,SH),Pt(0,D,SH)]),fill:'var(--sponge-l)'});
-  // スポンジの穴（小さな点）
-  const R=seeded(80,4);
-  for(let i=0;i<40;i++){const p=Pt(R[2*i]*W*.96+6,0,R[2*i+1]*(SH-10)+5);el('circle',{cx:p[0],cy:p[1],r:2.2,fill:'#e0b92b'});}
-  // 板の位置（上の面の中央）
-  const b=sp.side*36, cu=W/2, cv=D/2;
-  const FL=Pt(cu-b/2,cv-b/2,SH), FR=Pt(cu+b/2,cv-b/2,SH), BR=Pt(cu+b/2,cv+b/2,SH), BL=Pt(cu-b/2,cv+b/2,SH);
-  // へこみ：板のまわりのスポンジが、なだらかに下がる（ふちの線・角ばった穴にしない）
-  const m=6+dd*.9;   // へこみが広がるはば
-  const rr=(half,r,h)=>{ const q=[]; r=Math.min(r,half);   // 角の丸い四角（上の面の上）
-    for(const [sx,sv,a0] of [[1,1,0],[-1,1,90],[-1,-1,180],[1,-1,270]]) for(let i=0;i<=4;i++){ const a=(a0+i*22.5)*Math.PI/180;
-      q.push(Pt(cu+sx*(half-r)+Math.cos(a)*r, cv+sv*(half-r)+Math.sin(a)*r, h)); }
-    return q; };
-  if(dd>.3){
-    const dc=el('clipPath',{id:'dentclip'}); el('polygon',{points:pl(rr(b/2+m,m,SH))},dc);
-    const dg=el('g',{'clip-path':'url(#dentclip)'});
-    const c0=[248,226,126], c1=[214,170,40], N=24, deep=Math.min(1,dd/36);
-    for(let i=0;i<=N;i++){ const f=i/N, sm=f*f*(3-2*f), t=sm*deep;
-      el('polygon',{points:pl(rr(b/2+m*(1-f),m*(1-f)+2,SH-dd*sm)),fill:`rgb(${c0.map((c,j)=>Math.round(c+(c1[j]-c)*t)).join(',')})`},dg); }
-  }
-  const FLo=Pt(cu-b/2-m,cv-b/2-m,SH), FRo=Pt(cu+b/2+m,cv-b/2-m,SH);   // へこみの手前のふち
-  // 板とペットボトル（へこみの前のふちで隠れるように切る）
-  const cid='spclip';
-  const cp=el('clipPath',{id:cid});
-  el('polygon',{points:pl([FLo,FRo,[FRo[0]+200,FRo[1]],[FRo[0]+200,0],[FLo[0]-200,0],[FLo[0]-200,FLo[1]]])},cp);
-  const outer=el('g',{'clip-path':`url(#${cid})`});
-  const g=el('g',{transform:`translate(0,${off})`},outer);
-  const th=8;
-  el('polygon',{points:pl([FL,FR,[FR[0],FR[1]-th],[FL[0],FL[1]-th]]),fill:'var(--wood-d)'},g);
-  el('polygon',{points:pl([FR,BR,[BR[0],BR[1]-th],[FR[0],FR[1]-th]]),fill:'var(--wood-dd)'},g);
-  el('polygon',{points:pl([[FL[0],FL[1]-th],[FR[0],FR[1]-th],[BR[0],BR[1]-th],[BL[0],BL[1]-th]]),fill:'var(--wood)'},g);
+  el('rect',{x:20,y:B,width:600,height:16,fill:'var(--floor)'});
+  // スポンジ（上の面が、板の下だけなだらかにへこむ）
+  const sp2=`M${L},${B} L${L},${T} L${cx-b/2-26},${T} Q${cx-b/2-4},${T} ${cx-b/2},${T+d} L${cx+b/2},${T+d} Q${cx+b/2+4},${T} ${cx+b/2+26},${T} L${R},${T} L${R},${B} Z`;
+  el('path',{d:sp2,fill:'var(--sponge)'});
+  el('rect',{x:L,y:T+(B-T)*.62,width:R-L,height:(B-T)*.38,fill:'#e9c432'});
+  // 板（厚さ１２）とペットボトル。板の下の面が、しずんだスポンジの面にのる
+  const th=12, bt=T+o-th;
+  const g=el('g',{});
+  el('rect',{x:cx-b/2,y:bt,width:b,height:th,fill:'var(--wood)'},g);
   // ペットボトル（さかさま）
-  const C=Pt(cu,cv,SH+th); const cx=C[0], base=C[1];
-  const bw=72, bh=196, by=base-bh;
+  const base=bt, bw=72, bh=196, by=base-bh;
   const body=`M${cx-11},${base-12} L${cx-11},${base-34} C${cx-11},${base-50} ${cx-bw/2},${base-58} ${cx-bw/2},${base-80} L${cx-bw/2},${by+12} Q${cx-bw/2},${by} ${cx-bw/2+12},${by} L${cx+bw/2-12},${by} Q${cx+bw/2},${by} ${cx+bw/2},${by+12} L${cx+bw/2},${base-80} C${cx+bw/2},${base-58} ${cx+11},${base-50} ${cx+11},${base-34} L${cx+11},${base-12} Z`;
   el('path',{d:body,fill:'#d6eaf6'},g);
   const bc=el('clipPath',{id:'bclip2'},g); el('path',{d:body},bc);
@@ -1054,6 +1029,9 @@ function drawSponge(off,dd){   // off＝板の上下（－で持ち上げ）、d
   // 力のラベル
   txt(cx+bw/2+12,by+50,Z(sp.F)+'Ｎ','flbl',24,'start',g);
   txt(cx+bw/2+12,by+74,Z(sp.F*100)+'ｍＬ','lbl',14,'start',g);
+  if(d>.5){ const x=cx+b/2+40;   // しずみの深さ（アクセントは赤１か所）
+    el('rect',{x:x-2,y:T,width:4,height:d,fill:'var(--force)'}); el('rect',{x:x-12,y:T-2,width:24,height:4,fill:'var(--force)'}); el('rect',{x:x-12,y:T+d-2,width:24,height:4,fill:'var(--force)'});
+    txt(x-12,T-14,'しずみ','flbl',20,'start'); }
   // 読み取り
   txt(20,40,'板の面積　'+Z(sp.side*sp.side)+'㎠','lbl',20,'start');
   txt(20,68,'ペットボトル　'+Z(sp.F)+'Ｎ','flbl',18,'start');
@@ -1067,32 +1045,41 @@ function drawSponge(off,dd){   // off＝板の上下（－で持ち上げ）、d
 }
 
 /* ===== 3 大気圧：空気の柱を「１０００ｋｇのブロック」で積む（案２の絵） ===== */
-function airBlock(parent,w,h,dx,dy,label){
-  el('polygon',{points:pl([[0,-h],[w,-h],[w+dx,-h-dy],[dx,-h-dy]]),fill:'var(--air-l)'},parent);
-  el('polygon',{points:pl([[w,0],[w,-h],[w+dx,-h-dy],[w+dx,-dy]]),fill:'var(--air-dot)'},parent);
-  el('rect',{x:0,y:-h,width:w,height:h,fill:'var(--air-m)'},parent);
-  if(label) txt(w/2,-h/2+5,label,'albl',13,'middle',parent);
+/* ===== 3 大気圧：山の場面を横いっぱい。袋は山を登り、３７７６ｍで山頂（平ら）にのる（2026-12-07 比べるページのＡ） ===== */
+const MT={base:396,top:200,X0:150,XT:415,XR:485};
+const gnd=x=>x<MT.X0?MT.base:x<MT.XT?MT.base-(x-MT.X0)/(MT.XT-MT.X0)*(MT.base-MT.top):x<MT.XR?MT.top:MT.top+(x-MT.XR)/(640-MT.XR)*90;
+function mountain(notch){   // 空気の粒はかかない（2026-12-07）。図の枠が広くても、空・山・海が左右上下にのびる
+  el('rect',{x:-400,y:-400,width:1440,height:830,fill:'#e6f1fb'});
+  const {base,top,X0,XT,XR}=MT, xe=640+90*(640-XR)/(base-90-top);   // 右の斜面を、海の高さまでのばす
+  const pts=[[-400,base],[X0,base]];
+  if(notch){ const [x1,x2,y]=notch; pts.push([x1,gnd(x1)],[x1,y],[x2,y],[x2,gnd(x2)]); }
+  if(!notch||notch[1]<XT) pts.push([XT,top]);
+  pts.push([XR,top],[xe,base],[1040,base],[1040,830],[-400,830]);
+  el('polygon',{points:pl(pts),fill:'#5f9b5a'});
+  const cp=el('clipPath',{id:'mtClip'}); el('polygon',{points:pl(pts)},cp);   // 雪は山の形の中だけ（段を切った所に雪を残さない）
+  el('path',{d:`M${XT-38},${top+58} L${XT},${top} L${XR},${top} L${XR+34},${top+16} L${XR+8},${top+30} L${(XT+XR)/2},${top+22} L${XT+10},${top+44} Z`,fill:'#ffffff','clip-path':'url(#mtClip)'});
+  el('rect',{x:-400,y:base,width:1440,height:434,fill:'#2f78c4'});
 }
-function snackBag(parent,cx,cy,k,arrows){
-  // k：ふくらみ（１＝海面）
-  const w=92*Math.min(1.18,.9+.1*k), h=62*k, bul=10+22*(k-1);
-  const g=el('g',{},parent);
-  el('path',{d:`M${cx-w/2},${cy-h/2} Q${cx},${cy-h/2-bul} ${cx+w/2},${cy-h/2} Q${cx+w/2+bul*.8},${cy} ${cx+w/2},${cy+h/2} Q${cx},${cy+h/2+bul} ${cx-w/2},${cy+h/2} Q${cx-w/2-bul*.8},${cy} ${cx-w/2},${cy-h/2} Z`,fill:'#e95c8a'},g);
-  el('path',{d:`M${cx-w/2+10},${cy-h/2+8} Q${cx},${cy-h/2-bul+10} ${cx+w/2-10},${cy-h/2+8} L${cx+w/2-10},${cy-h/2+16} Q${cx},${cy-h/2-bul+18} ${cx-w/2+10},${cy-h/2+16} Z`,fill:'#f490b3'},g);
-  // ギザギザの口（上下）
-  for(const yy of [cy-h/2-bul*.55-8, cy+h/2+bul*.55-2]){
-    let d=`M${cx-w/2-4},${yy}`; const n=10;
-    for(let i=0;i<=n;i++){const x=cx-w/2-4+(w+8)*i/n; d+=` L${x},${yy+(i%2?0:10)}`;}
-    d+=` L${cx+w/2+4},${yy+10} L${cx-w/2-4},${yy+10} Z`;
-    el('path',{d,fill:'#b8335f'},g);
+function bagShape(cx,cy,w,h,bul){
+  return `M${cx-w/2},${cy-h/2} Q${cx},${cy-h/2-bul} ${cx+w/2},${cy-h/2} Q${cx+w/2+bul*.8},${cy} ${cx+w/2},${cy+h/2} Q${cx},${cy+h/2+bul} ${cx-w/2},${cy+h/2} Q${cx-w/2-bul*.8},${cy} ${cx-w/2},${cy-h/2} Z`;
+}
+function drawBag(cx,cy,k,P){   // アルミのふくろ（銀）＋オレンジのラベル
+  const w=150*Math.min(1.16,.92+.08*k), h=96*k, bul=12+34*(k-1), sealH=16;
+  const g=el('g',{});
+  el('path',{d:bagShape(cx,cy,w,h,bul),fill:'#c3ccd4'},g);
+  el('path',{d:bagShape(cx-w*.18,cy-h*.12,w*.18,h*.62,bul*.4),fill:'#e4e9ed'},g);
+  el('rect',{x:cx-w*.3,y:cy-h*.2,width:w*.6,height:h*.4,rx:10,fill:'#f0a020'},g);
+  txt(cx,cy+7,'ポテト','wt',20,'middle',g);
+  for(const yy of [cy-h/2-bul*.6-sealH*.4, cy+h/2+bul*.6-sealH*.6]){
+    el('rect',{x:cx-w/2-6,y:yy,width:w+12,height:sealH,rx:3,fill:'#9aa5ae'},g);
+    for(let i=0;i<12;i++) el('rect',{x:cx-w/2-2+i*(w+4)/12,y:yy+3,width:3,height:sealH-6,fill:'#b6bfc7'},g);
   }
-  txt(cx,cy+6,'おかし','wt',16,'middle',g);
-  if(arrows){
-    const out=Math.max(4,9-3*(k-1)), inn=9;
-    for(const [dx,dy,deg] of [[-1,0,0],[1,0,180],[0,-1,90],[0,1,-90]]){
-      const ex=cx+dx*(w/2+bul*.7), ey=cy+dy*(h/2+bul*.7);
-      arrowAt(ex+dx*3,ey+dy*3,deg,34,out,g,'var(--air)');           // 外の空気がおす（外から内へ）
-      arrowAt(ex-dx*3,ey-dy*3,deg+180,28,inn,g,'#8a1f45');          // 中の空気がおす（内から外へ）
+  if(atm.ar){
+    const out=Math.max(5,13*P/1013), Lo=Math.max(22,46*P/1013);
+    for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1],[-.7,-.7],[.7,-.7],[-.7,.7],[.7,.7]]){
+      const ex=cx+dx*(w/2+bul*.55), ey=cy+dy*(h/2+bul*.55);
+      if(!(dx===0&&dy===1)) arrowAt(ex+dx*4,ey+dy*4,Math.atan2(-dy,-dx)*180/Math.PI,Lo,out,g,'var(--air)');   // 外の空気がおす（真下は台）
+      if(Math.abs(dx)!==.7) arrowAt(ex-dx*8,ey-dy*8,Math.atan2(dy,dx)*180/Math.PI,30,10,g,'#a8202a');         // 中の空気がおす
     }
   }
   return g;
@@ -1100,43 +1087,17 @@ function snackBag(parent,cx,cy,k,arrows){
 function renderAtm(){
   cur=$('svg3'); cur.innerHTML='';
   if(atm.mode==='d') return renderAtmDir();
-  const h=atm.h, P=hPa(h), ton=P/101.325;  // 1000kgブロックの数（海面で約１０こ）
-  // 左：山（標高）
-  el('rect',{x:0,y:0,width:330,height:430,fill:'#e6f1fb'});
-  const base=404, top=150, gy=base-h/8849*(base-top);
-  el('path',{d:`M0,${base} L90,${base} L250,${top} L330,${base-60} L330,430 L0,430 Z`,fill:'#5f9b5a'});
-  el('path',{d:`M${250-28},${top+44} L250,${top} L${250+16},${top+30} L${250+4},${top+38} L${250-8},${top+30} Z`,fill:'#ffffff'});
-  el('rect',{x:0,y:base,width:330,height:26,fill:'#2f78c4'});
-  // 空気の粒（下ほど多い）
-  const R=seeded(300,7);
-  for(let i=0;i<150;i++){
-    const x=R[2*i]*330, y=Math.max(8,base-Math.pow(R[2*i+1],1.8)*395);
-    const sx=x<90?base:x<250?base-(x-90)/160*(base-top):top+(x-250)/80*(base-60-top);
-    if(y<sx-6) el('circle',{cx:x,cy:y,r:3,fill:'var(--air-dot)'});
-  }
-  // いまの高さ（ふくろの位置：山の左の斜面）
-  const bx=90+(base-gy)/(base-top)*160;
-  snackBag(cur,bx-8,gy-50,1+(Math.pow(1013/P,0.55)-1)*.55,atm.hint>=3);
-  el('rect',{x:bx-20,y:gy-3,width:28,height:6,rx:3,fill:'#2b2a33'});
-  // 右：１㎡の板の上の空気の柱
-  const ox=402, oy=404, w=118, dx=44, dy=24, bh=24;
-  el('polygon',{points:pl([[ox-24,oy+20],[ox+w+dx+24,oy+20],[ox+w+dx+24,oy-dy-8],[ox-10,oy-dy-8]]),fill:'var(--floor)'});
-  const G={Pt:(u,v)=>[ox+u*w+v*dx, oy-v*dy],th:12};
-  drawSlab(G,0,0,1,1,cur);
-  txt(ox+w/2,oy+30,'１㎡（基準の板１枚）','lbl',14);
-  const full=Math.floor(ton), part=ton-full;
-  for(let i=0;i<=full;i++){
-    const hh=i<full?bh:bh*part; if(hh<1) continue;
-    const g=el('g',{transform:`translate(${ox},${oy-12-i*bh})`});
-    airBlock(g,w,hh,dx,dy,i<full?'１０００ｋｇ':'');
-  }
-  const colTop=oy-12-ton*bh-dy;
-  txt(ox+w/2+dx/2,colTop-30,'１㎡の上の空気','albl',15);
-  txt(ox+w/2+dx/2,colTop-10,'約'+Z(Math.round(ton*1000/100)*100)+'ｋｇ','albl',18);
-  // 読み取り
-  txt(352,32,'標高　'+Z(Math.round(h))+'ｍ','lbl',20,'start');
-  txt(352,60,'大気圧　約'+Z(Math.round(P))+'ｈＰａ','albl',22,'start');
-  txt(352,80,'（１ｈＰａ＝１００Ｐａ）','lbl',12,'start');
+  const f=Math.max(0,Math.min(1,atm.h/3776)), P=hPa(atm.h), k=1+(1013/P-1)*.5, sc=.75;
+  const x1=MT.X0+f*(MT.XT-MT.X0), px=x1+34, py=gnd(x1), notch=[x1,x1+68,py];   // 斜面に平らな段を切ってのせる（2026-12-07 比べてＣ）。０ｍはふもと、３７７６ｍは山頂の平らな所まで、とぎれずに動く
+  mountain(notch);
+  const g=el('g',{});
+  el('rect',{x:px-34,y:py-8,width:68,height:8,rx:4,fill:'#2b2a33'},g);
+  const cy=py-8-(48*k+.6*(12+34*(k-1))+6.4)*sc;
+  const b=drawBag(px,cy,k,P); b.setAttribute('transform',`translate(${px},${cy}) scale(${sc}) translate(${-px},${-cy})`); g.appendChild(b);
+  txt(16,34,'標高　'+Z(Math.round(atm.h))+'ｍ','lbl',22,'start');
+  txt(16,70,'大気圧　約'+Z(Math.round(P))+'ｈＰａ','albl',22,'start');
+  txt(16,94,'（１ｈＰａ＝１００Ｐａ）','lbl',13,'start');
+  if(atm.ar){ txt(16,126,'外の空気がおす','albl',18,'start'); txt(16,152,'中の空気がおす','flbl',18,'start'); }
 }
 function renderAtmDir(){
   const push=atm.pushed, cy=230;
